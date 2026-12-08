@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23000c0a'/%3E%3Cpath d='M6 7l5 5-5 5' fill='none' stroke='%2374e9b4' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M13 17h5' stroke='%2374e9b4' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Un'IA sul tuo computer · LLM locali</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<style>
+/* @tema-inizio (blocco comune a tutti gli argomenti: si modifica SOLO in modello/slide.html e si ricopia, vedi modello/LEGGIMI.md) */
+  /* Tema della locandina. Contrasti misurati (WCAG) su --bg / --panel / --panel-2:
+     text 17,6 / 15,2 / 13,6; muted 11,1 / 9,6 / 8,6; accent 13,3 / 11,4 / 10,3;
+     accent-2 14,4 / 12,4 / 11,2; danger 8,8 / 7,5 / 6,8; info >= 9;
+     border (bordi, minimo 3:1) 5,0 / 4,3 / 3,8. */
+  :root {
+    --bg: #000c0a;
+    --panel: #06201a;
+    --panel-2: #0a2a22;
+    --text: #e6f5ec;
+    --muted: #a9c9b8;
+    --accent: #74e9b4;
+    --accent-2: #ffd866;   /* avvisi */
+    --danger: #ff8a8a;
+    --info: #8cd0ff;
+    --border: #2f8f68;
+    --sans: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --cond: 'Barlow Condensed', 'Arial Narrow', 'Barlow', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    --fs-xs: clamp(16px, 0.2vw + 14px, 17px);
+    --fs-sm: clamp(17px, 0.6vw + 13px, 20px);
+    --fs-body: clamp(18px, 0.6vw + 13px, 22px);
+    --fs-lead: clamp(20px, 1vw + 14px, 26px);
+    --fs-h2: clamp(28px, 1.6vw + 14px, 38px);
+    --fs-h1: clamp(38px, 4.4vw + 16px, 72px);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.45; }
+  #root { min-height: 100vh; }
+  h1, h2, h3 { font-family: var(--cond); font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.1; color: var(--accent); overflow-wrap: anywhere; }
+  h1 { font-size: var(--fs-h1); }
+  h2 { font-size: var(--fs-h2); margin-bottom: 10px; }
+  p, li { font-size: var(--fs-body); color: var(--muted); }
+  p { margin-bottom: 10px; }
+  ul, ol { padding-left: 26px; }
+  li { margin-bottom: 6px; }
+  strong { color: var(--text); font-weight: 600; }
+  code, pre { font-family: var(--mono); }
+  code { color: var(--accent); font-size: 0.88em; overflow-wrap: anywhere; }
+  .nw { white-space: nowrap; }
+  .pad { padding: 12px 26px; }
+  .center { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(62vh / var(--zoom, 1)); padding: 20px 30px; }
+  .center p { max-width: 62ch; }
+  .tag { display: inline-block; font-family: var(--cond); font-weight: 600; font-size: var(--fs-sm); color: var(--accent); text-transform: uppercase; letter-spacing: 0.12em; border: 1px solid var(--border); border-radius: 20px; padding: 2px 14px; margin-bottom: 8px; }
+  .muted { color: var(--muted); font-size: var(--fs-sm); }
+  .legend { color: var(--muted); font-size: var(--fs-sm); }
+  /* griglie */
+  .grid { display: grid; gap: 14px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); }
+  .cols { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; align-items: start; }
+  .cols > * { min-width: 0; }
+  .twocol { column-count: 2; column-gap: 28px; }
+  .twocol li { break-inside: avoid; font-size: var(--fs-sm); }
+  /* card e statistiche */
+  .card { background: var(--panel); border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 0 8px 8px 0; padding: 10px 16px; }
+  .card.w { border-left-color: var(--accent-2); } .card.i { border-left-color: var(--text); } .card.d { border-left-color: var(--danger); }
+  .card h4 { font-family: var(--cond); font-weight: 600; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 4px; }
+  .card.w h4 { color: var(--accent-2); } .card.i h4 { color: var(--text); } .card.d h4 { color: var(--danger); }
+  .card p, .card li { font-size: var(--fs-sm); margin-bottom: 4px; }
+  .card ul, .card ol { padding-left: 22px; }
+  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; text-align: center; }
+  .stat b { display: block; font-family: var(--cond); font-weight: 700; font-size: var(--fs-h2); color: var(--accent); line-height: 1.1; }
+  .stat span { font-size: var(--fs-sm); color: var(--muted); line-height: 1.25; display: block; }
+  /* box: warn (predefinito), info, danger, tip. Il tipo si legge anche dal simbolo, non solo dal colore. */
+  .box { background: var(--panel-2); border: 1px solid var(--border); border-left: 5px solid var(--accent-2); border-radius: 0 8px 8px 0; padding: 8px 16px; margin: 12px 0 0; }
+  .box strong.t { font-family: var(--cond); color: var(--accent-2); text-transform: uppercase; letter-spacing: 0.1em; font-size: var(--fs-sm); display: block; margin-bottom: 2px; }
+  .box strong.t::before { content: '\25B2\00a0'; }
+  .box.info { border-left-color: var(--info); } .box.info strong.t { color: var(--info); } .box.info strong.t::before { content: '\2139\00a0'; }
+  .box.danger { border-left-color: var(--danger); } .box.danger strong.t { color: var(--danger); } .box.danger strong.t::before { content: '\2715\00a0'; }
+  .box.tip { border-left-color: var(--accent); } .box.tip strong.t { color: var(--accent); } .box.tip strong.t::before { content: '\2605\00a0'; }
+  .box p { font-size: var(--fs-sm); margin-bottom: 0; }
+  .box p + p { margin-top: 6px; }
+  /* codice */
+  pre { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; overflow-x: auto; font-size: var(--fs-xs); color: var(--text); line-height: 1.5; margin: 10px 0; }
+  /* tabelle: a schede sotto i 900 px (componente DT) */
+  table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 10px; border: 1px solid var(--border); font-size: var(--fs-sm); color: var(--muted); line-height: 1.3; }
+  th { font-family: var(--cond); color: var(--accent); background: var(--panel-2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; }
+  td:first-child { color: var(--text); font-weight: 600; }
+  /* elenchi speciali */
+  .steps { list-style: none; padding: 0; }
+  .steps li { background: var(--panel); border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 0 8px 8px 0; padding: 6px 12px; margin-bottom: 8px; font-size: var(--fs-sm); color: var(--muted); }
+  .steps li.w { border-left-color: var(--accent-2); } .steps li.i { border-left-color: var(--text); }
+  .steps b { color: var(--text); }
+  .timeline { list-style: none; padding: 0; border-left: 2px solid var(--border); margin-left: 8px; }
+  .timeline li { position: relative; padding: 0 0 8px 22px; margin: 0; font-size: var(--fs-sm); line-height: 1.35; }
+  .timeline li::before { content: ''; position: absolute; left: -7px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); }
+  .timeline time { font-family: var(--mono); font-size: 0.85em; color: var(--accent); font-weight: 700; margin-right: 10px; }
+  .terms { display: grid; gap: 8px 22px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .terms div { border-left: 3px solid var(--border); padding-left: 12px; }
+  .terms dt { font-family: var(--cond); font-weight: 600; font-size: var(--fs-body); color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+  .terms dd { font-size: var(--fs-sm); color: var(--muted); line-height: 1.3; }
+  /* diagramma a riquadri HTML (componente Flow): 4 per riga, impilati su schermi stretti */
+  .rowlabel { font-family: var(--cond); font-weight: 600; font-size: var(--fs-sm); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 6px 0; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 34px; }
+  .node { position: relative; background: var(--panel); border: 2px solid var(--accent); border-radius: 8px; padding: 6px 12px; }
+  .node b { display: block; font-family: var(--cond); font-weight: 700; font-size: var(--fs-body); color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+  .node span { display: block; font-size: var(--fs-sm); color: var(--text); line-height: 1.25; }
+  .node.w { border-color: var(--accent-2); } .node.w b { color: var(--accent-2); }
+  .node.i { border-color: var(--text); } .node.i b { color: var(--text); }
+  .node:not(:nth-child(4n))::after { content: '\2192'; position: absolute; right: -28px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 26px; line-height: 1; }
+  .node:last-child::after { content: none !important; }
+  .join { text-align: center; color: var(--accent); font-size: var(--fs-sm); margin: 6px 0 0; }
+  .svgwrap svg { width: 100%; height: auto; display: block; }
+  .svt { font-family: var(--sans); }
+  .only-mob { display: none; }
+  /* attivita' al PC (ActivityBadge) */
+  .activity { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--fs-sm); color: var(--text); background: var(--panel); border: 2px solid var(--accent); border-radius: 8px; padding: 8px 14px; margin-top: 10px; text-decoration: none; }
+  .activity:hover { background: var(--panel-2); }
+  .activity .k { font-family: var(--cond); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); }
+  .activity .l { text-decoration: underline; text-underline-offset: 3px; }
+  /* quiz a scelta multipla */
+  .quiz .q { font-size: var(--fs-lead); color: var(--text); margin-bottom: 10px; }
+  .quiz .opts { display: grid; gap: 8px; }
+  .opt { display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%; font: inherit; font-size: var(--fs-body); color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .opt:hover { border-color: var(--accent); }
+  .opt .lt { font-family: var(--cond); font-weight: 700; color: var(--accent); min-width: 1.2em; }
+  .opt.ok { border: 2px solid var(--accent); background: var(--panel-2); }
+  .opt.ko { border: 2px dashed var(--danger); }
+  .quiz .fb { min-height: 3.6em; margin-top: 10px; font-size: var(--fs-sm); color: var(--muted); }
+  .quiz .fb strong { color: var(--accent); }
+  .quiz .fb.ko strong { color: var(--danger); }
+  /* effetto unico: cursore lampeggiante (solo slide titolo) */
+  .cursor { display: inline-block; width: 0.5em; height: 0.85em; background: var(--accent); vertical-align: -0.05em; margin-left: 6px; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  /* link, focus, barre, note */
+  .text-link { color: var(--accent); text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .text-link:hover { color: var(--text); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+  .bar { position: fixed; left: 0; right: 0; background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 22px; z-index: 100; }
+  .top-bar { top: 0; height: 56px; border-bottom: 1px solid var(--border); }
+  .bottom-bar { bottom: 0; min-height: 60px; border-top: 1px solid var(--border); }
+  .blocklabel { color: var(--accent); font-family: var(--cond); font-weight: 600; font-size: var(--fs-sm); letter-spacing: 0.04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .counter { color: var(--muted); font-size: var(--fs-sm); white-space: nowrap; }
+  .notes-panel { position: fixed; left: 0; right: 0; bottom: 60px; max-height: 42vh; overflow-y: auto; background: var(--bg); border-top: 2px solid var(--accent); padding: 14px 26px; z-index: 90; font-size: var(--fs-sm); color: var(--muted); }
+  .notes-panel strong { color: var(--accent); }
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; color: var(--text); cursor: pointer; padding: 0; }
+  .icon-btn:hover:not(:disabled) { border-color: var(--accent); }
+  .icon-btn:disabled { color: var(--muted); cursor: not-allowed; opacity: 0.6; }
+  .icon-btn.active { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .group { display: flex; align-items: center; gap: 8px; }
+  @media (max-width: 900px) {
+    .pad { padding: 12px 14px; }
+    .bar { padding: 0 12px; }
+    .cols, .g2 { grid-template-columns: 1fr; } .g3 { grid-template-columns: 1fr 1fr; }
+    .twocol { column-count: 1; }
+    .only-desk { display: none; } .only-mob { display: block; }
+    .terms { grid-template-columns: 1fr; }
+    .blocklabel { font-size: 16px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.1; }
+    /* tabelle a schede (classe dt, attributo data-l = etichetta di colonna) */
+    .dt thead { display: none; }
+    .dt, .dt tbody, .dt tr, .dt td { display: block; width: 100%; }
+    .dt tr { border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--panel); margin-bottom: 10px; padding: 6px 10px; }
+    .dt td { border: 0; padding: 3px 0; }
+    .dt td:first-child { color: var(--accent); }
+    .dt td::before { content: attr(data-l); display: block; font-family: var(--cond); font-weight: 600; font-size: 16px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+    .dt td:first-child::before { display: none; }
+    pre { font-size: 14px; }
+  }
+  @media (max-width: 600px) {
+    .flow { grid-template-columns: 1fr; gap: 28px; }
+    .node:not(:nth-child(4n))::after { content: '\2193'; right: auto; left: 50%; top: auto; bottom: -27px; transform: translateX(-50%); }
+    .node:nth-child(4n)::after { content: none; }
+    .node:nth-child(4):not(:last-child)::after { content: none; }
+    .g3 { grid-template-columns: 1fr; }
+  }
+  /* CommandBox: riquadro con tasto Copia (contrasti: testo 15,2 su --panel; tasto --bg su --accent 13,3) */
+  .cmdbox { margin: 8px 0; }
+  .cmdbox-label { color: var(--muted); font-size: var(--fs-xs); margin-bottom: 4px; }
+  .cmdbox-row { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+  .cmdbox-pre { flex: 1 1 260px; min-width: 0; margin: 0; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+  .cmdbox-pre.tall { max-height: calc(44vh / var(--zoom, 1)); overflow: auto; }
+  .cmdbox-pre:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .copy-btn { flex: 0 0 auto; min-height: 44px; min-width: 96px; padding: 0 16px; background: var(--accent); color: var(--bg); border: 1px solid var(--accent); border-radius: 8px; font-family: var(--sans); font-size: var(--fs-xs); font-weight: 600; cursor: pointer; }
+  .copy-btn:hover { background: var(--text); border-color: var(--text); }
+  .copy-btn.ok { background: var(--text); border-color: var(--text); }
+  @media (max-width: 480px) { .copy-btn { width: 100%; } }
+  @media (max-width: 480px) { .top-bar .hide-s { display: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* @tema-fine */
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+/* @componenti-inizio (blocco comune: si modifica solo in modello/slide.html) */
+
+const Tag = ({ children }) => <div className="tag">{children}</div>;
+
+/* type: 'warn' (predefinito), 'info', 'danger', 'tip' */
+const Box = ({ type = 'warn', title, children }) => (
+  <div className={'box ' + type}><strong className="t">{title}</strong><p>{children}</p></div>
+);
+
+const Stat = ({ big, label }) => <div className="stat"><b>{big}</b><span>{label}</span></div>;
+
+/* kind: '' (accento), 'w' (avviso), 'i' (neutra), 'd' (pericolo) */
+const Card = ({ title, kind = '', children }) => (
+  <div className={'card ' + kind}><h4>{title}</h4>{children}</div>
+);
+
+/* Tabella che sotto i 900 px diventa un elenco di schede (data-l = etichetta di colonna) */
+const DT = ({ cols, rows }) => (
+  <table className="dt">
+    <thead><tr>{cols.map(c => <th key={c}>{c}</th>)}</tr></thead>
+    <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} data-l={cols[j]}>{c}</td>)}</tr>)}</tbody>
+  </table>
+);
+
+/* Diagramma a riquadri HTML: nodes = [[titolo, sottotitolo, tipo], ...], tipo '' | 'w' | 'i'.
+   Fino a 4 riquadri per riga; su schermi stretti si impilano con una freccia in basso. */
+const Flow = ({ label, nodes }) => (
+  <div>
+    {label && <div className="rowlabel">{label}</div>}
+    <div className="flow">
+      {nodes.map(([t, s, k], i) => <div key={i} className={'node ' + (k || '')}><b>{t}</b><span>{s}</span></div>)}
+    </div>
+  </div>
+);
+
+/* Attivita' al PC: apre la scheda in materiali/argomento-N/<file> (cartella generata da scripts/genera-materiali.py). */
+const ActivityBadge = ({ n, file, label }) => (
+  <a className="activity" href={'../materiali/argomento-' + n + '/' + file} target="_blank" rel="noopener" onClick={e => e.stopPropagation()}>
+    <span className="k">Attività al PC</span>
+    <span className="l">{label}</span>
+    <span aria-hidden="true">&#8599;</span>
+  </a>
+);
+
+/* Quiz a scelta multipla: opzioni = [{ t: testo, ok: true|false, perche: spiegazione se scelta }].
+   Le risposte attese delle esercitazioni restano riservate al docente: qui solo domande di comprensione. */
+function Quiz({ domanda, opzioni }) {
+  const [sel, setSel] = useState(null);
+  const done = sel !== null;
+  const ok = done && opzioni[sel].ok;
+  return (
+    <div className="quiz">
+      <p className="q">{domanda}</p>
+      <div className="opts" role="group" aria-label="Risposte possibili">
+        {opzioni.map((o, i) => (
+          <button key={i} className={'opt' + (done && o.ok ? ' ok' : '') + (sel === i && !o.ok ? ' ko' : '')} onClick={() => setSel(i)} aria-pressed={sel === i}>
+            <span className="lt">{'ABCD'[i]}</span><span>{o.t}</span>
+          </button>
+        ))}
+      </div>
+      <div className={'fb' + (done && !ok ? ' ko' : '')} aria-live="polite">
+        {done && <><strong>{ok ? 'Corretto. ' : 'Non proprio. '}</strong>{opzioni[sel].perche}</>}
+      </div>
+    </div>
+  );
+}
+
+/* Slide titolo. prima = "Prima di questo argomento conviene aver visto" */
+const Apertura = ({ n, titolo, sottotitolo, caso, prima }) => (
+  <div className="center">
+    <p className="muted" style={{ letterSpacing: 3, textTransform: 'uppercase' }}>Coding agentico · Argomento {n}</p>
+    <h1 style={{ margin: '12px 0 14px' }}><span aria-hidden="true">&gt; </span>{titolo}<span className="cursor" aria-hidden="true"></span></h1>
+    <p style={{ fontSize: 'var(--fs-lead)', color: 'var(--text)' }}>{sottotitolo}</p>
+    {caso && <p className="muted" style={{ marginTop: 14 }}>{caso}</p>}
+    {prima && <p className="muted">Prima di questo argomento conviene aver visto: {prima}</p>}
+  </div>
+);
+
+/* Ultima slide. punti = elenco da portare a casa, dopo = "Dopo questo argomento" */
+const Chiusura = ({ punti, dopo }) => (
+  <div className="pad">
+    <Tag>Chiusura</Tag>
+    <h2>Cosa portare a casa</h2>
+    <ul>{punti.map((p, i) => <li key={i}>{p}</li>)}</ul>
+    {dopo && <Box type="info" title="Dopo questo argomento">{dopo}</Box>}
+    <p className="muted" style={{ marginTop: 10 }}><a className="text-link" href="index.html" onClick={e => e.stopPropagation()}>Torna all'indice</a></p>
+  </div>
+);
+
+/* Riquadro di comando con tasto Copia. kind="text" per testi da incollare (font normale, vanno a capo). */
+function CommandBox({ cmd, label, tall, kind }) {
+  const [state, setState] = React.useState('idle');
+  const timer = React.useRef(null);
+  React.useEffect(() => () => clearTimeout(timer.current), []);
+  const finish = s => { setState(s); clearTimeout(timer.current); timer.current = setTimeout(() => setState('idle'), s === 'ok' ? 1500 : 2500); };
+  const fallback = txt => {
+    let done = false;
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      done = document.execCommand('copy');
+      ta.remove();
+    } catch (err) { done = false; }
+    finish(done ? 'ok' : 'fail');
+  };
+  const copy = e => {
+    e.stopPropagation();
+    const txt = cmd.trimEnd();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(txt).then(() => finish('ok'), () => fallback(txt));
+    } else { fallback(txt); }
+  };
+  const caption = state === 'ok' ? 'Copiato' : (state === 'fail' ? 'Selezionate e copiate a mano' : 'Copia');
+  return (
+    <div className="cmdbox" data-cmdbox="1" onClick={e => e.stopPropagation()}>
+      {label && <div className="cmdbox-label">{label}</div>}
+      <div className="cmdbox-row">
+        <pre tabIndex={0} aria-label={label || 'Comando'} className={tall ? 'cmdbox-pre tall' : 'cmdbox-pre'} style={kind === 'text' ? { fontFamily: 'var(--sans)' } : undefined}>{cmd}</pre>
+        <button type="button" data-own-keys="1" onClick={copy} className={state === 'ok' ? 'copy-btn ok' : 'copy-btn'} aria-label={'Copia: ' + (label || cmd.slice(0, 40))}>{caption}</button>
+      </div>
+    </div>
+  );
+}
+
+/* @componenti-fine */
+
+/* ---------- le slide di questa lezione ---------- */
+const B = 'LLM locali — ';
+
+/* Slide titolo della lezione (la prima: nessun prerequisito) */
+const AperturaLezione = ({ titolo, sottotitolo, prima }) => (
+  <div className="center">
+    <p className="muted" style={{ letterSpacing: 3, textTransform: 'uppercase' }}>LLM locali · Parte 1</p>
+    <h1 style={{ margin: '12px 0 14px' }}><span aria-hidden="true">&gt; </span>{titolo}<span className="cursor" aria-hidden="true"></span></h1>
+    <p style={{ fontSize: 'var(--fs-lead)', color: 'var(--text)' }}>{sottotitolo}</p>
+    <p className="muted" style={{ marginTop: 14 }}>{prima}</p>
+  </div>
+);
+
+const ChiusuraLezione = ({ punti, dopo }) => (
+  <div className="pad">
+    <Tag>Chiusura</Tag>
+    <h2>Cosa portare a casa</h2>
+    <ol>{punti.map((p, i) => <li key={i}>{p}</li>)}</ol>
+    <Box type="info" title="Prossima parte">{dopo}</Box>
+    <p className="muted" style={{ marginTop: 10 }}><a className="text-link" href="impara/index.html" onClick={e => e.stopPropagation()}>Le schede per approfondire</a></p>
+  </div>
+);
+
+/* Barre di probabilita' (slide 6): righe = [parola, percentuale] */
+const ProbBars = ({ righe }) => (
+  <div role="img" aria-label={'Probabilità delle continuazioni: ' + righe.map(r => r[0] + ' ' + r[1] + '%').join(', ')}>
+    {righe.map(([t, p]) => (
+      <div key={t} style={{ display: 'grid', gridTemplateColumns: 'minmax(110px, 190px) 1fr 3.4em', gap: 12, alignItems: 'center', margin: '8px 0' }}>
+        <span style={{ color: 'var(--text)', fontSize: 'var(--fs-body)', fontWeight: 600 }}>{t}</span>
+        <span style={{ background: 'var(--panel-2)', border: '1px solid var(--border)', borderRadius: 4, height: 22, display: 'block' }}>
+          <span style={{ display: 'block', height: '100%', width: p + '%', background: 'var(--accent)', borderRadius: 3 }} />
+        </span>
+        <span style={{ color: 'var(--accent)', fontFamily: 'var(--cond)', fontWeight: 700, fontSize: 'var(--fs-lead)' }}>{p}%</span>
+      </div>
+    ))}
+  </div>
+);
+
+/* Frase spezzata in token colorati (slide 7). Il colore e' anche separato da spazi e bordi. */
+const TokenRow = ({ token, label }) => {
+  const cols = ['var(--accent)', 'var(--accent-2)', 'var(--info)', 'var(--danger)'];
+  return (
+    <div role="img" aria-label={label} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '14px 0' }}>
+      {token.map((t, i) => (
+        <span key={i} style={{ border: '2px solid ' + cols[i % 4], background: 'var(--panel-2)', color: 'var(--text)', borderRadius: 6, padding: '4px 10px', fontFamily: 'var(--mono)', fontSize: 'var(--fs-body)', whiteSpace: 'pre' }}>{t}</span>
+      ))}
+    </div>
+  );
+};
+
+/* Schema T=1 / T=3 (slide 22). Su telefono diventa un elenco. */
+const SchemaLoop = () => {
+  const box = (x, y, t, strong) => (
+    <g>
+      <rect x={x} y={y} width="200" height="58" rx="8" style={{ fill: 'var(--panel)', stroke: strong ? 'var(--accent-2)' : 'var(--accent)', strokeWidth: 2.5 }} />
+      <text x={x + 100} y={y + 36} textAnchor="middle" className="svt" style={{ fill: strong ? 'var(--accent-2)' : 'var(--text)', fontSize: 22, fontWeight: 600 }}>{t}</text>
+    </g>
+  );
+  const arrow = (x, y) => <path d={'M' + x + ' ' + y + ' h34'} markerEnd="url(#fr)" style={{ stroke: 'var(--accent)', strokeWidth: 2.5, fill: 'none' }} />;
+  return (
+    <>
+      <div className="svgwrap only-desk" style={{ maxWidth: 700 }}>
+        <svg viewBox="0 0 740 330" role="img" aria-labelledby="sl-t sl-d">
+          <title id="sl-t">Passaggio normale e passaggio ripetuto negli strati del modello</title>
+          <desc id="sl-d">Prima riga, T uguale 1: i dati attraversano una sola volta gli strati iniziali, quelli di mezzo e quelli finali. Seconda riga, T uguale 3: gli strati di mezzo vengono ripassati tre volte prima di andare agli strati finali.</desc>
+          <defs><marker id="fr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style={{ fill: 'var(--accent)' }} /></marker></defs>
+          <text x="20" y="34" className="svt" style={{ fill: 'var(--muted)', fontSize: 22, fontWeight: 700 }}>T=1 · come sempre</text>
+          {box(20, 50, 'Strati iniziali')}{arrow(222, 79)}{box(268, 50, 'Strati di mezzo')}{arrow(470, 79)}{box(516, 50, 'Strati finali')}
+          <text x="20" y="190" className="svt" style={{ fill: 'var(--accent-2)', fontSize: 22, fontWeight: 700 }}>T=3 · gli strati di mezzo ripassati 3 volte</text>
+          {box(20, 206, 'Strati iniziali')}{arrow(222, 235)}{box(268, 206, 'Strati di mezzo', true)}{arrow(470, 235)}{box(516, 206, 'Strati finali')}
+          <path d="M428 266 v26 h-120 v-22" markerEnd="url(#fr)" style={{ stroke: 'var(--accent-2)', strokeWidth: 2.5, fill: 'none' }} />
+          <text x="368" y="318" textAnchor="middle" className="svt" style={{ fill: 'var(--accent-2)', fontSize: 20 }}>ripassa ×3</text>
+        </svg>
+      </div>
+      <ol className="steps only-mob">
+        <li><b>T=1:</b> strati iniziali, poi strati di mezzo, poi strati finali. Una volta sola.</li>
+        <li className="w"><b>T=3:</b> strati iniziali, strati di mezzo ripassati 3 volte, poi strati finali.</li>
+      </ol>
+    </>
+  );
+};
+
+const AGO = String.raw`... lunghe pagine di regolamento, orari,
+elenchi di aule, verbali di riunioni ...
+Il codice dell'armadietto è 4721.
+... altre pagine, tutte noiose uguali ...`;
+
+const MAIL = String.raw`Buongiorno, sono la prof.ssa Bianchi, in 3B il proiettore dell'aula 12 non si accende da lunedì…`;
+
+const JSONR = String.raw`{
+  "categoria": "guasto",
+  "campi": {
+    "mittente": "prof.ssa Bianchi",
+    "classe": "3B",
+    "aula": "12",
+    "dispositivo": "proiettore"
+  }
+}`;
+
+function Scommessa() {
+  const [sel, setSel] = useState(null);
+  const mat = ['Documenti', 'Codice', 'Agenti', 'Testi lunghi'];
+  return (
+    <div>
+      <p className="q" style={{ fontSize: 'var(--fs-lead)', color: 'var(--text)', marginBottom: 8 }}>Quale materia sarà la più difficile per i modelli piccoli?</p>
+      <div className="grid" role="group" aria-label="Materie" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
+        {mat.map((m, i) => (
+          <button key={m} className={'opt' + (sel === i ? ' ok' : '')} aria-pressed={sel === i} onClick={() => setSel(i)}><span>{m}</span></button>
+        ))}
+      </div>
+      <p className="muted" aria-live="polite" style={{ marginTop: 8, marginBottom: 0 }}>{sel === null ? 'Nessuna risposta giusta ora: si scopre nella parte 2.' : 'Hai scelto: ' + mat[sel] + '. Lo scopriamo nella parte 2.'}</p>
+    </div>
+  );
+}
+
+const slides = [
+  /* ---- Apertura ---- */
+  {
+    block: B + 'Apertura',
+    content: () => (
+      <AperturaLezione titolo="Un'IA sul tuo computer"
+        sottotitolo="Quanto sono bravi i modelli che girano in casa? Li abbiamo messi alla prova."
+        prima="Non serve sapere niente prima: si parte da zero." />
+    ),
+    notes: "Si parte da zero: nessun prerequisito. Presenta la domanda della lezione e promette che le risposte arrivano con numeri veri."
+  },
+  {
+    block: B + 'Apertura',
+    content: () => (
+      <div className="pad">
+        <Tag>Alzata di mano</Tag>
+        <h2>Una domanda per cominciare</h2>
+        <Quiz domanda="Quando scrivi a ChatGPT, dove sta il programma che ti risponde?" opzioni={[
+          { t: 'Nel telefono', ok: false, perche: 'Quasi tutti lo pensano, ma il telefono manda solo il testo e mostra la risposta.' },
+          { t: 'In un grande centro di calcolo lontano', ok: true, perche: 'Il tuo messaggio viaggia su internet fino a un data center, che ha migliaia di schede grafiche.' },
+          { t: 'Non lo so', ok: false, perche: 'Risposta onesta! Ma il programma sta in un centro di calcolo lontano: il telefono manda solo la domanda.' },
+        ]} />
+        <div role="group" aria-label="Schema: dal telefono al centro di calcolo e ritorno" style={{ marginTop: 6 }}>
+          <Flow nodes={[['Telefono', 'scrivi la domanda', 'w'], ['Internet', 'il testo viaggia'], ['Data center', 'migliaia di schede grafiche', 'i'], ['Risposta', 'torna sul telefono', 'w']]} />
+        </div>
+      </div>
+    ),
+    notes: "Fai alzare la mano per ciascuna opzione prima di cliccare. Quasi tutti pensano che il programma stia dentro l'app."
+  },
+  /* ---- Perché in locale ---- */
+  {
+    block: B + 'Perché in locale',
+    content: () => (
+      <div className="pad">
+        <Tag>Nel cloud o a casa</Tag>
+        <h2>Lo stesso programma, ma a casa tua</h2>
+        <div className="cols">
+          <Card title="Nel cloud" kind="i">
+            <ul>
+              <li>Sta in un data center.</li>
+              <li>Serve internet.</li>
+              <li>I tuoi testi viaggiano.</li>
+              <li>Paghi o hai dei limiti.</li>
+            </ul>
+          </Card>
+          <Card title="In locale">
+            <ul>
+              <li>Sta nel tuo computer.</li>
+              <li>Funziona anche offline.</li>
+              <li>I testi restano a casa.</li>
+              <li>Nessun abbonamento.</li>
+            </ul>
+          </Card>
+        </div>
+        <Box type="info" title="Parola nuova: LLM">Sta per «modello linguistico grande»: è il motore di ChatGPT.</Box>
+      </div>
+    ),
+    notes: "Il programma è lo stesso tipo di motore: cambia dove gira. Spiega la sigla LLM con parole semplici."
+  },
+  {
+    block: B + 'Perché in locale',
+    content: () => (
+      <div className="pad">
+        <Tag>Perché a scuola</Tag>
+        <h2>Perché dovrebbe interessare a una scuola</h2>
+        <div className="grid">
+          <Card title="Privacy"><p>Le circolari, i dati degli studenti, le mail. Una scuola non può mandarli dappertutto.</p></Card>
+          <Card title="Costi" kind="i"><p>Niente abbonamento per ogni classe.</p></Card>
+          <Card title="Imparare" kind="w"><p>Si può aprire il cofano e vedere come funziona.</p></Card>
+        </div>
+        <Box type="warn" title="Il prezzo da pagare">Un computer di casa è molto più piccolo di un data center. Il modello sarà meno bravo?</Box>
+      </div>
+    ),
+    notes: "Lascia aperta la domanda finale del box: è il filo della lezione."
+  },
+  {
+    block: B + 'Perché in locale',
+    content: () => (
+      <div className="center">
+        <Tag>La domanda della lezione</Tag>
+        <h2 style={{ fontSize: 'var(--fs-h1)', maxWidth: '20ch' }}>Un modello in un computer da scrivania è abbastanza bravo per i compiti veri di una scuola?</h2>
+        <p style={{ fontSize: 'var(--fs-lead)', color: 'var(--text)', marginTop: 16 }}>Non lo indoviniamo: lo misuriamo.</p>
+      </div>
+    ),
+    notes: "Una frase sola. Aspetta qualche reazione prima di andare avanti."
+  },
+  /* ---- I pezzi ---- */
+  {
+    block: B + 'I pezzi',
+    content: () => (
+      <div className="pad">
+        <Tag>Che cosa fa un LLM</Tag>
+        <h2>Indovina la parola dopo</h2>
+        <p style={{ color: 'var(--text)', fontSize: 'var(--fs-lead)' }}>«Domani la verifica di matematica è spostata a…»</p>
+        <ProbBars righe={[['lunedì', 41], ['martedì', 23], ['data da definire', 9]]} />
+        <Box type="info" title="Il giro continua">Il modello sceglie una parola, la aggiunge e ricomincia. Così scrive interi testi, una parola alla volta.</Box>
+      </div>
+    ),
+    notes: "Le percentuali sono un esempio inventato. Il punto: il modello non «sa», sceglie in base alle probabilità. Di solito pesca: non prende sempre la prima, per questo la stessa domanda può dare risposte diverse."
+  },
+  {
+    block: B + 'I pezzi',
+    content: () => (
+      <div className="pad">
+        <Tag>Token</Tag>
+        <h2>Token: i mattoncini del testo</h2>
+        <p>Il modello non legge lettere né parole intere, ma pezzi. Per esempio «inter | roga | zione».</p>
+        <TokenRow label="Frase divisa in token: Domani | c'è | l' | inter | roga | zione | di | storia" token={['Domani', " c'è", " l'", 'inter', 'roga', 'zione', ' di', ' storia']} />
+        <p className="legend">Esempio: la divisione vera dipende dal modello.</p>
+        <Box type="tip" title="Un conto utile">In italiano un token vale circa mezza parola (in inglese circa ¾).</Box>
+      </div>
+    ),
+    notes: "Mostra che le parole lunghe si spezzano. La divisione dell'esempio è illustrativa."
+  },
+  {
+    block: B + 'I pezzi',
+    content: () => (
+      <div className="pad">
+        <Tag>Parametri</Tag>
+        <h2>Parametri: miliardi di manopole</h2>
+        <p>Un modello è una montagna di numeri, regolati durante l'addestramento. «20B» vuol dire 20 miliardi di numeri.</p>
+        <p style={{ color: 'var(--text)' }}>Se ogni numero fosse un chicco di riso:</p>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
+          <Stat big="20 miliardi" label="chicchi di riso" />
+          <Stat big="500 t" label="circa 25 mg a chicco" />
+          <Stat big="~20 camion" label="un camion ne porta circa 25 t" />
+        </div>
+      </div>
+    ),
+    notes: "Il conto: 20 miliardi per 25 milligrammi fanno 500 tonnellate; diviso 25 tonnellate a camion fa 20 camion."
+  },
+  {
+    block: B + 'I pezzi',
+    content: () => (
+      <div className="pad">
+        <Tag>Quantizzazione</Tag>
+        <h2>Quanto pesa un modello</h2>
+        <p>Ogni numero di solito occupa 16 bit. Se lo arrotondiamo a 4 bit, pesa 4 volte meno. Si chiama <strong>quantizzazione</strong>.</p>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+          <Stat big="≈ 40 GB" label="20 miliardi × 16 bit" />
+          <Stat big="≈ 10 GB" label="20 miliardi × 4 bit" />
+        </div>
+        <Box type="info" title="Come un MP3">Come una foto con meno colori, o un MP3 rispetto al CD: perdi un po' di dettaglio, ma ci sta in tasca.</Box>
+        <p className="muted" style={{ marginTop: 8 }}><a className="text-link" href="impara/livello-2-quantizzazione.html" onClick={e => e.stopPropagation()}>Scheda: la quantizzazione</a></p>
+      </div>
+    ),
+    notes: "Un bit è la più piccola unità di informazione. Stesso modello, meno spazio: il prezzo è un po' di precisione."
+  },
+  {
+    block: B + 'I pezzi',
+    content: () => (
+      <div className="pad">
+        <Tag>Squadre di esperti</Tag>
+        <h2>Squadre di esperti (MoE)</h2>
+        <p>Il nome «35B-A3B» dice: 35 miliardi (B, in inglese billion) di parametri in tutto, ma per ogni token ne lavorano solo 3 miliardi: A sta per «attivi».</p>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
+          <Stat big="35 miliardi" label="in tutto" />
+          <Stat big="3 miliardi" label="al lavoro per ogni token" />
+        </div>
+        <Box type="info" title="Come una scuola">Tanti professori, ma per ogni domanda rispondono solo quelli della materia giusta.</Box>
+        <Box type="warn" title="Il risultato">Molto più veloce, ma la memoria deve contenerli tutti.</Box>
+      </div>
+    ),
+    notes: "MoE sta per mixture of experts. Attenzione all'analogia: gli esperti non sono divisi per materia come a scuola. La scelta avviene token per token, e a ogni strato, in modo automatico. Veloce non vuol dire leggero: lo spazio in memoria serve comunque."
+  },
+  {
+    block: B + 'I pezzi',
+    content: () => (
+      <div className="pad">
+        <Tag>Il computer</Tag>
+        <h2>Il computer che usiamo</h2>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
+          <Stat big="Mac mini" label="chip M5 Pro" />
+          <Stat big="64 GB" label="di memoria" />
+        </div>
+        <div className="grid" style={{ marginTop: 14 }}>
+          <Card title="Memoria unificata"><p>Processore e scheda grafica usano la stessa memoria, quindi il modello ci sta tutto.</p></Card>
+          <Card title="La GPU" kind="i"><p>La parte grafica fa migliaia di moltiplicazioni insieme: è quella che fa girare il modello.</p></Card>
+        </div>
+      </div>
+    ),
+    notes: "GPU = scheda grafica. Non serve un computer da gioco: qui il punto è la memoria condivisa."
+  },
+  {
+    block: B + 'I pezzi',
+    content: () => (
+      <div className="pad">
+        <Tag>Il software</Tag>
+        <h2>Il programma che lo fa girare</h2>
+        <div role="group" aria-label="Quattro strati: file del modello, motore, server, programma di prova">
+          <Flow nodes={[
+            ['1 File del modello', 'come un MP3', 'i'],
+            ['2 Motore', 'Ollama, MLX: come il lettore musicale'],
+            ['3 Server', 'risponde alle domande che arrivano'],
+            ['4 Il nostro programma', 'fa le prove', 'w'],
+          ]} />
+        </div>
+        <p className="legend" style={{ marginTop: 10 }}>Quattro strati, uno sopra l'altro.</p>
+        <p className="muted"><a className="text-link" href="impara/index.html" onClick={e => e.stopPropagation()}>La mappa a livelli (schede)</a></p>
+      </div>
+    ),
+    notes: "L'analogia: il file è la canzone, il motore è il lettore, il server è l'altoparlante che risponde a chi chiede."
+  },
+  {
+    block: B + 'I pezzi',
+    content: () => (
+      <div className="pad">
+        <Tag>Contesto</Tag>
+        <h2>La memoria a breve termine</h2>
+        <p>Il <strong>contesto</strong> è quanto testo il modello può leggere in una volta sola, misurato in token.</p>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+          <Stat big="8.000 token" label="circa un capitolo" />
+          <Stat big="64.000 token" label="circa un libretto di 100 pagine" />
+        </div>
+        <Box type="warn" title="Più è lungo, più costa">Servono più memoria e più tempo, ed è più facile perdersi un dettaglio.</Box>
+      </div>
+    ),
+    notes: "Collega ai token della slide 7."
+  },
+  {
+    block: B + 'I pezzi',
+    content: () => (
+      <div className="pad">
+        <Tag>Ragionamento</Tag>
+        <h2>Pensare prima di rispondere</h2>
+        <p>Alcuni modelli scrivono prima degli appunti nascosti (in inglese <em>thinking</em>), poi la risposta. Come fare la brutta copia.</p>
+        <div role="group" aria-label="Tre passaggi: domanda, appunti nascosti, risposta">
+          <Flow nodes={[['1 Domanda', 'arriva al modello'], ['2 Appunti', 'la brutta copia', 'i'], ['3 Risposta', 'la bella copia', 'w']]} />
+        </div>
+        <div className="grid" style={{ marginTop: 12 }}>
+          <Card title="Di solito aiuta"><p>Nei problemi difficili.</p></Card>
+          <Card title="Ma costa tempo" kind="w"><p>Ci sono più token da scrivere.</p></Card>
+        </div>
+      </div>
+    ),
+    notes: "Non tutti i modelli lo fanno. Nelle prove misuriamo anche il tempo."
+  },
+  {
+    block: B + 'I pezzi',
+    content: () => (
+      <div className="pad">
+        <Tag>I concorrenti</Tag>
+        <h2>I modelli in gara</h2>
+        <DT cols={['Famiglia', 'Chi lo fa', 'Grandezza', 'Nota']} rows={[
+          ['Qwen 4', 'Alibaba', '35B', 'squadre di esperti; anche a 4 bit, a 2 bit e con gli strati ripassati'],
+          ['Gemma 4', 'Google', '26B e 31B', 'il 26B a squadre di esperti; più uno piccolo da 4B'],
+          ['gpt-oss', 'OpenAI', '20B', 'squadre di esperti'],
+          ['Inkling 2 mini', '–', '26B', 'squadre di esperti'],
+          ['Qwen3 Coder', 'Alibaba', '30B', 'squadre di esperti, specializzato nel codice'],
+          ['Flint', '–', '40B', 'squadre di esperti'],
+          ['Phi-4 mini', 'Microsoft', '3,8B', 'girerebbe anche su un portatile'],
+          ['LFM 3', 'Liquid AI', '1,7B', 'girerebbe anche su un portatile'],
+          ['Claude Sonnet e Haiku', 'Anthropic', 'nel cloud', 'metro di paragone (previsto)'],
+        ]} />
+      </div>
+    ),
+    notes: "I due più piccoli servono per vedere dove sta il limite. Claude Sonnet e Haiku sono previsti come metro di paragone nel cloud."
+  },
+  /* ---- Le prove ---- */
+  {
+    block: B + 'Le prove',
+    content: () => (
+      <div className="pad">
+        <Tag>Il banco di prova</Tag>
+        <h2>Come una verifica in classe</h2>
+        <p>Stesse domande a tutti, stesse regole, correzione automatica. Tre regole:</p>
+        <div className="grid">
+          <Card title="1. Niente IA che corregge IA"><p>Le risposte si controllano con regole precise: la risposta giusta, un JSON valido, un test che passa.</p></Card>
+          <Card title="2. Un quinto è segreto" kind="i"><p>Nessuno può «studiare» quelle domande prima.</p></Card>
+          <Card title="3. Dati inventati" kind="w"><p>Tranne le circolari, che restano sul nostro computer.</p></Card>
+        </div>
+      </div>
+    ),
+    notes: "Un JSON è un modo ordinato di scrivere dati: lo vediamo tra poco in un esempio."
+  },
+  {
+    block: B + 'Le prove',
+    content: () => (
+      <div className="pad">
+        <Tag>Le materie</Tag>
+        <h2>Quattro materie</h2>
+        <div className="grid g2">
+          <Card title="A1 Documenti"><p>Mail all'help desk, orari settimanali, circolari della scuola.</p></Card>
+          <Card title="A2 Codice" kind="i"><p>Esercizi di Python, C e Arduino, e caccia all'errore.</p></Card>
+          <Card title="A3 Agenti e strumenti" kind="w"><p>Il modello usa strumenti (cercare, scrivere file) per finire un lavoro.</p></Card>
+          <Card title="A4 Testi lunghi" kind="d"><p>Trovare un dettaglio in un testo enorme.</p></Card>
+        </div>
+        <div className="grid" style={{ gridTemplateColumns: 'minmax(170px, 260px)', marginTop: 12 }}>
+          <Stat big="400+" label="prove in tutto" />
+        </div>
+      </div>
+    ),
+    notes: "Le quattro materie tornano nella parte 2 con i risultati."
+  },
+  {
+    block: B + 'Le prove',
+    content: () => (
+      <div className="pad">
+        <Tag>Esempio A1</Tag>
+        <h2>La mail all'help desk</h2>
+        <div className="cols">
+          <div>
+            <p className="rowlabel">La mail (inventata)</p>
+            <pre aria-label="Testo della mail" style={{ whiteSpace: 'pre-wrap' }}>{MAIL}</pre>
+            <p>Il modello deve rispondere <strong>solo con un JSON</strong>.</p>
+          </div>
+          <div>
+            <p className="rowlabel">La risposta attesa</p>
+            <pre aria-label="Risposta in JSON">{JSONR}</pre>
+          </div>
+        </div>
+        <Box type="warn" title="Correzione">Il correttore confronta campo per campo. Una virgola fuori posto e il JSON non vale.</Box>
+      </div>
+    ),
+    notes: "Mail e nomi sono inventati. Sottolinea che il formato conta quanto il contenuto."
+  },
+  {
+    block: B + 'Le prove',
+    content: () => (
+      <div className="pad">
+        <Tag>Esempio A2</Tag>
+        <h2>Il codice deve passare i test</h2>
+        <p>Consegna: <strong>«Scrivi una funzione che calcola la media dei voti ignorando le assenze.»</strong></p>
+        <p>Il programma della prova esegue il codice del modello su casi preparati:</p>
+        <div className="grid">
+          <Card title="Caso 1"><p>Voti normali.</p></Card>
+          <Card title="Caso 2" kind="w"><p>Tutti assenti.</p></Card>
+          <Card title="Caso 3" kind="i"><p>Un solo voto.</p></Card>
+        </div>
+        <Box type="info" title="Arduino">Si usa un simulatore: non serve la scheda.</Box>
+      </div>
+    ),
+    notes: "Se tutti i casi passano il voto è pieno; altrimenti no. Nessun giudizio a sensazione."
+  },
+  {
+    block: B + 'Le prove',
+    content: () => (
+      <div className="pad">
+        <Tag>Esempio A3</Tag>
+        <h2>Chiedere aiuto agli strumenti</h2>
+        <div role="group" aria-label="Botta e risposta: domanda, richiesta dello strumento, risultato, risposta">
+          <Flow nodes={[
+            ['1 Domanda', 'che tempo fa a Rimini?', 'w'],
+            ['2 Il modello chiede', <code className="nw">meteo(città="Rimini")</code>],
+            ['3 Il programma esegue', '«12 °C, pioggia»', 'i'],
+            ['4 Il modello risponde', 'a parole, con il dato'],
+          ]} />
+        </div>
+        <Box type="tip" title="Un agente">Fa questo più volte di fila: legge un file, lo corregge, lancia i test, controlla.</Box>
+      </div>
+    ),
+    notes: "Il modello non può «uscire» da solo: chiede, e il programma esegue per lui. I dati del meteo sono inventati."
+  },
+  {
+    block: B + 'Le prove',
+    content: () => (
+      <div className="pad">
+        <Tag>Esempio A4</Tag>
+        <h2>L'ago nel pagliaio</h2>
+        <pre aria-label="Testo lungo con una frase nascosta">{AGO}</pre>
+        <p style={{ color: 'var(--text)' }}>Domanda: «Qual è il codice?»</p>
+        <Box type="danger" title="Versione difficile">Più fatti sparsi da combinare, informazioni aggiornate («vale l'ultima»), nomi simili, conteggi. E domande senza risposta nel testo: il modello deve dire che non c'è, non inventare.</Box>
+      </div>
+    ),
+    notes: "Il testo e il codice sono inventati. Il caso più importante è l'ultimo: ammettere di non sapere."
+  },
+  {
+    block: B + 'Le prove',
+    content: () => (
+      <div className="pad">
+        <Tag>Un esperimento in più</Tag>
+        <h2>Far ripensare il modello</h2>
+        <p>Il modello è fatto a strati (40 per Qwen 4), come una catena di montaggio. Un ricercatore ha provato a far ripassare tre volte gli strati di mezzo. Attenzione: non è il ragionamento della slide 14, dove il modello scrive appunti. Qui il testo non cambia: cambia quante volte i numeri passano negli strati.</p>
+        <SchemaLoop />
+        <p style={{ color: 'var(--text)' }}>Ripensare rende più bravi? Costa quasi il doppio del tempo.</p>
+        <p className="muted"><a className="text-link" href="impara/scheda-loop-strati.html" onClick={e => e.stopPropagation()}>Scheda: il ripasso degli strati</a></p>
+      </div>
+    ),
+    notes: "T è quante volte si ripassa la parte di mezzo. È un esperimento: la risposta arriva nella parte 2."
+  },
+  {
+    block: B + 'Le prove',
+    content: () => (
+      <div className="pad">
+        <Tag>Il voto</Tag>
+        <h2>Come si dà il voto</h2>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
+          <Stat big="0 – 1" label="il valore di ogni prova" />
+          <Stat big="media" label="il punteggio di un'area" />
+          <Stat big="+ tempo e memoria" label="misuriamo anche questi" />
+        </div>
+        <Box type="warn" title="Un voto basso può essere colpa nostra">Nelle prove sul modello con gli strati ripassati, il primo voto era 0 su molte domande: il programma di prova parlava al modello in un formato che lui non capiva. Prima di dare la colpa al modello, si controlla il banco.</Box>
+      </div>
+    ),
+    notes: "Esempio di onestà del metodo: l'errore era nel banco di prova, non nel modello."
+  },
+  /* ---- Dove siamo ---- */
+  {
+    block: B + 'Dove siamo',
+    content: () => (
+      <div className="pad">
+        <Tag>Stato all'8 dicembre 2026</Tag>
+        <h2>Le prove sono in corso</h2>
+        <p>Il Mac lavora da solo, un modello alla volta, una prova dopo l'altra.</p>
+        <div role="group" aria-label="Coda delle prove: modelli fatti, in corso, in attesa">
+          <Flow nodes={[['✓ Fatti', 'modelli già provati'], ['▶ In corso', 'un modello alla volta', 'w'], ['… In attesa', 'gli altri della coda', 'i']]} />
+        </div>
+        <Box type="info" title="Primi numeri arrivati">Sul codice quasi tutti i modelli grandi superano 0,95. Nei lavori da agente le differenze sono grandi. La tabella completa è nella parte 2.</Box>
+      </div>
+    ),
+    notes: "Nessun numero preciso in questa parte: tutto nella parte 2."
+  },
+  {
+    block: B + 'Dove siamo',
+    content: () => (
+      <div className="pad">
+        <Tag>Scommessa e quiz</Tag>
+        <h2>Facciamo una scommessa</h2>
+        <Scommessa />
+        <div style={{ marginTop: 14 }}>
+          <Quiz domanda="Un modello da 20 miliardi di parametri quantizzato a 4 bit quanto pesa circa?" opzioni={[
+            { t: '10 GB', ok: true, perche: '20 miliardi × 4 bit sono circa 10 GB.' },
+            { t: '40 GB', ok: false, perche: 'Sono i 16 bit: 4 bit pesano 4 volte meno.' },
+            { t: '80 GB', ok: false, perche: 'Sarebbe più pesante del modello non quantizzato.' },
+            { t: '20 MB', ok: false, perche: 'Troppo poco: sono 20 miliardi di numeri.' },
+          ]} />
+        </div>
+      </div>
+    ),
+    notes: "La scommessa non ha risposta giusta adesso. Il quiz sì: 10 GB."
+  },
+  {
+    block: B + 'Chiusura',
+    content: () => (
+      <ChiusuraLezione
+        punti={[
+          'Un LLM indovina la parola successiva, un token alla volta.',
+          'Quantizzare vuol dire arrotondare, per farlo stare in un computer normale.',
+          'Per sapere se un modello è bravo non basta provarlo una volta: serve un banco di prova con regole precise.',
+        ]}
+        dopo="I risultati." />
+    ),
+    notes: "Riprendi i tre punti e apri alle domande."
+  },
+];
+
+/* @shell-inizio (icone e applicazione: comuni a tutti gli argomenti) */
+
+const Svg = ({ children }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
+const IconLeft = () => <Svg><polyline points="15 18 9 12 15 6" /></Svg>;
+const IconRight = () => <Svg><polyline points="9 18 15 12 9 6" /></Svg>;
+const IconNotes = () => <Svg><path d="M4 4h16v12H8l-4 4z" /><line x1="8" y1="9" x2="16" y2="9" /><line x1="8" y1="12.5" x2="13" y2="12.5" /></Svg>;
+const IconExpand = () => <Svg><polyline points="9 3 3 3 3 9" /><polyline points="15 3 21 3 21 9" /><polyline points="9 21 3 21 3 15" /><polyline points="15 21 21 21 21 15" /></Svg>;
+const IconCollapse = () => <Svg><polyline points="4 9 9 9 9 4" /><polyline points="20 9 15 9 15 4" /><polyline points="4 15 9 15 9 20" /><polyline points="20 15 15 15 15 20" /></Svg>;
+
+function App() {
+  const hashIndex = () => { const n = parseInt((location.hash || '').replace('#', ''), 10); return n >= 1 && n <= slides.length ? n - 1 : 0; };
+  const [current, setCurrent] = useState(hashIndex);
+  const [notesOn, setNotesOn] = useState(false);
+  const calcZoom = () => (window.innerWidth <= 900 ? 1 : Math.min(2.4, Math.max(1, Math.min(window.innerWidth / 1366, window.innerHeight / 768))));
+  const [zoom, setZoom] = useState(calcZoom);
+  const [isFs, setIsFs] = useState(false);
+  const total = slides.length;
+  const slide = slides[current];
+  const fsOk = typeof document !== 'undefined' && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+
+  const next = () => setCurrent(c => Math.min(c + 1, total - 1));
+  const prev = () => setCurrent(c => Math.max(c - 1, 0));
+
+  const toggleFs = () => {
+    if (!fsOk) return;
+    try {
+      const active = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!active) { const el = document.documentElement; const r = el.requestFullscreen || el.webkitRequestFullscreen; if (r) { const p = r.call(el); if (p && p.catch) p.catch(() => {}); } }
+      else { const x = document.exitFullscreen || document.webkitExitFullscreen; if (x) { const p = x.call(document); if (p && p.catch) p.catch(() => {}); } }
+    } catch (err) { /* alcuni browser non supportano l'API */ }
+  };
+
+  useEffect(() => { document.title = slide.block; try { history.replaceState(null, '', '#' + (current + 1)); } catch (e) {} }, [current]);
+  useEffect(() => {
+    const onResize = () => setZoom(calcZoom());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  useEffect(() => {
+    const h = e => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.target && e.target.closest && e.target.closest('[data-own-keys]') && (e.key === ' ' || e.key === 'Enter')) return; /* elementi con tasti propri (CommandBox) */
+      if (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return; /* il pulsante focalizzato fa il suo lavoro (quiz, navigazione) */
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+      if (e.key === 'n' || e.key === 'N') setNotesOn(v => !v);
+      if (e.key === 'f' || e.key === 'F') toggleFs();
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, []);
+  useEffect(() => {
+    const f = () => setIsFs(!!(document.fullscreenElement || document.webkitFullscreenElement));
+    document.addEventListener('fullscreenchange', f);
+    document.addEventListener('webkitfullscreenchange', f);
+    return () => { document.removeEventListener('fullscreenchange', f); document.removeEventListener('webkitfullscreenchange', f); };
+  }, []);
+
+  return (
+    <div style={{ minHeight: '100vh', position: 'relative' }}>
+      <div className="bar top-bar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
+          <a href="impara/index.html" className="text-link" style={{ textDecoration: 'none', fontSize: 'var(--fs-sm)', whiteSpace: 'nowrap' }}>Schede &rarr;</a>
+          <span style={{ color: 'var(--border)' }} aria-hidden="true">|</span>
+          <span title={slide.block} className="blocklabel">{slide.block}</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 10 }}>
+          <span className="counter">{current + 1} / {total}</span>
+          <div className="hide-s" role="progressbar" aria-valuemin="1" aria-valuemax={total} aria-valuenow={current + 1} aria-label="Avanzamento" style={{ width: 100, height: 7, background: 'var(--panel-2)', border: '1px solid var(--border)', borderRadius: 4, overflow: 'hidden' }}>
+            <div style={{ height: '100%', width: ((current + 1) / total * 100) + '%', background: 'var(--accent)' }} />
+          </div>
+        </div>
+      </div>
+
+      <main style={{ paddingTop: 56, paddingBottom: notesOn ? 'calc(60px + 42vh)' : 68, minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <div key={current} className="slide-content" style={{ width: '100%', maxWidth: 1280, margin: 'auto', padding: '0 24px', zoom, '--zoom': zoom }}>
+          {slide.content()}
+        </div>
+      </main>
+
+      {notesOn && (
+        <div className="notes-panel" role="region" aria-label="Note per chi parla">
+          <strong>Note per chi parla</strong> &mdash; {slide.block}
+          <p style={{ marginTop: 8, maxWidth: 'none', fontSize: 'var(--fs-sm)' }}>{slide.notes}</p>
+        </div>
+      )}
+
+      <div className="bar bottom-bar">
+        <div className="group">
+          <button onClick={prev} disabled={current === 0} className="icon-btn" aria-label="Slide precedente" title="Slide precedente"><IconLeft /></button>
+          <button onClick={next} disabled={current === total - 1} className="icon-btn" aria-label="Slide successiva" title="Slide successiva"><IconRight /></button>
+        </div>
+        <div className="group">
+          <button onClick={() => setNotesOn(v => !v)} className={notesOn ? 'icon-btn active' : 'icon-btn'} aria-label="Note per chi parla (N)" title="Note per chi parla (N)" aria-pressed={notesOn}><IconNotes /></button>
+          {fsOk && <button onClick={toggleFs} className={isFs ? 'icon-btn active' : 'icon-btn'} aria-label="Schermo intero (F)" title="Schermo intero (F)" aria-pressed={isFs}>{isFs ? <IconCollapse /> : <IconExpand />}</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+/* @shell-fine */
+</script>
+</body>
+</html>

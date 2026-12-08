@@ -9,4 +9,4 @@ Questo repo è pubblico e contiene solo ciò che si può mostrare agli studenti:
 e le schede di approfondimento. Il resto del lavoro, banco di prova compreso, vive in un repo privato.
 **Non modificare i file a mano**: il contenuto viene copiato dallo script `scripts/pubblica-slide.sh` del repo privato.
 
-Tutti i dati delle prove sono inventati.
+I dati delle prove sono inventati. Le circolari della scuola usate nelle prove sono vere ma pseudonimizzate, e non sono pubblicate.
