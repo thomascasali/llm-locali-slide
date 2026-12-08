@@ -54,7 +54,7 @@
   code { color: var(--accent); font-size: 0.88em; overflow-wrap: anywhere; }
   .nw { white-space: nowrap; }
   .pad { padding: 12px 26px; }
-  .center { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(62vh / var(--zoom, 1)); padding: 20px 30px; }
+  .center { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(var(--center-h, 62vh) / var(--zoom, 1)); padding: 20px 30px; }
   .center p { max-width: 62ch; }
   .tag { display: inline-block; font-family: var(--cond); font-weight: 600; font-size: var(--fs-sm); color: var(--accent); text-transform: uppercase; letter-spacing: 0.12em; border: 1px solid var(--border); border-radius: 20px; padding: 2px 14px; margin-bottom: 8px; }
   .muted { color: var(--muted); font-size: var(--fs-sm); }
@@ -929,15 +929,16 @@ function App() {
   useLayoutEffect(() => {
     const el = contentRef.current; if (!el) return;
     const W = window.innerWidth, H = window.innerHeight;
-    if (W <= 900) { el.style.zoom = ''; el.style.removeProperty('--zoom'); el.style.width = '100%'; el.style.maxWidth = '1280px'; el.style.padding = '0 24px'; return; }
+    if (W <= 900) { el.style.zoom = ''; el.style.removeProperty('--zoom'); el.style.removeProperty('--center-h'); el.style.width = '100%'; el.style.maxWidth = '1280px'; el.style.padding = '0 24px'; return; }
     const availW = W - 64;
     const availH = H - 56 - (notesOn ? 60 + 0.42 * H : 68) - 24;
     el.style.padding = '0'; el.style.maxWidth = 'none';
+    el.style.setProperty('--center-h', Math.min(0.62 * H, availH) + 'px');
     const prova = z => {
       el.style.zoom = z; el.style.setProperty('--zoom', z);
       el.style.width = Math.min(1400, availW / z) + 'px';
       const r = el.getBoundingClientRect();
-      return r.height <= availH && r.width <= availW + 1;
+      return r.height <= availH && r.width <= availW + 1 && el.scrollWidth <= el.clientWidth + 1;
     };
     const zMax = Math.min(3.2, availW / 880);
     let lo = 0.5, hi = zMax;
@@ -949,8 +950,9 @@ function App() {
   useEffect(() => {
     const onResize = () => setVp(v => v + 1);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(onResize);
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', onResize);
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    return () => { window.removeEventListener('resize', onResize); if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener('loadingdone', onResize); };
   }, []);
   useEffect(() => {
     const h = e => {
