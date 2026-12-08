@@ -198,7 +198,7 @@
 <body>
 <div id="root"></div>
 <script type="text/babel">
-const { useState, useEffect } = React;
+const { useState, useEffect, useLayoutEffect, useRef } = React;
 
 /* @componenti-inizio (blocco comune: si modifica solo in modello/slide.html) */
 
@@ -389,7 +389,7 @@ const SchemaLoop = () => {
   const arrow = (x, y) => <path d={'M' + x + ' ' + y + ' h34'} markerEnd="url(#fr)" style={{ stroke: 'var(--accent)', strokeWidth: 2.5, fill: 'none' }} />;
   return (
     <>
-      <div className="svgwrap only-desk" style={{ maxWidth: 700 }}>
+      <div className="svgwrap only-desk" style={{ maxWidth: 700, margin: "0 auto" }}>
         <svg viewBox="0 0 740 330" role="img" aria-labelledby="sl-t sl-d">
           <title id="sl-t">Passaggio normale e passaggio ripetuto negli strati del modello</title>
           <desc id="sl-d">Prima riga, T uguale 1: i dati attraversano una sola volta gli strati iniziali, quelli di mezzo e quelli finali. Seconda riga, T uguale 3: gli strati di mezzo vengono ripassati tre volte prima di andare agli strati finali.</desc>
@@ -690,9 +690,9 @@ const slides = [
           ['Qwen 4', 'Alibaba', '35B', 'squadre di esperti; anche a 4 bit, a 2 bit e con gli strati ripassati'],
           ['Gemma 4', 'Google', '26B e 31B', 'il 26B a squadre di esperti; più uno piccolo da 4B'],
           ['gpt-oss', 'OpenAI', '20B', 'squadre di esperti'],
-          ['Inkling 2 mini', '–', '26B', 'squadre di esperti'],
+          ['Inkling 2 mini', 'Thinking Machines', '26B', 'squadre di esperti; ripassa già alcuni strati, di fabbrica'],
           ['Qwen3 Coder', 'Alibaba', '30B', 'squadre di esperti, specializzato nel codice'],
-          ['Flint', '–', '40B', 'squadre di esperti'],
+          ['Flint', 'Recursive', '40B', 'squadre di esperti, pensato per il codice'],
           ['Phi-4 mini', 'Microsoft', '3,8B', 'girerebbe anche su un portatile'],
           ['LFM 3', 'Liquid AI', '1,7B', 'girerebbe anche su un portatile'],
           ['Claude Sonnet e Haiku', 'Anthropic', 'nel cloud', 'metro di paragone (previsto)'],
@@ -904,8 +904,8 @@ function App() {
   const hashIndex = () => { const n = parseInt((location.hash || '').replace('#', ''), 10); return n >= 1 && n <= slides.length ? n - 1 : 0; };
   const [current, setCurrent] = useState(hashIndex);
   const [notesOn, setNotesOn] = useState(false);
-  const calcZoom = () => (window.innerWidth <= 900 ? 1 : Math.min(2.4, Math.max(1, Math.min(window.innerWidth / 1366, window.innerHeight / 768))));
-  const [zoom, setZoom] = useState(calcZoom);
+  const [vp, setVp] = useState(0); /* cambia a ogni ridimensionamento: rifà l'adattamento */
+  const contentRef = useRef(null);
   const [isFs, setIsFs] = useState(false);
   const total = slides.length;
   const slide = slides[current];
@@ -923,9 +923,32 @@ function App() {
     } catch (err) { /* alcuni browser non supportano l'API */ }
   };
 
+  /* Adatta ogni slide allo schermo: cerca lo zoom più grande con cui la slide riempie
+     l'area libera in larghezza e in altezza. La larghezza di impaginazione resta tra 880 e 1400 px,
+     così le colonne non si schiacciano e le righe non diventano troppo lunghe. */
+  useLayoutEffect(() => {
+    const el = contentRef.current; if (!el) return;
+    const W = window.innerWidth, H = window.innerHeight;
+    if (W <= 900) { el.style.zoom = ''; el.style.removeProperty('--zoom'); el.style.width = '100%'; el.style.maxWidth = '1280px'; el.style.padding = '0 24px'; return; }
+    const availW = W - 64;
+    const availH = H - 56 - (notesOn ? 60 + 0.42 * H : 68) - 24;
+    el.style.padding = '0'; el.style.maxWidth = 'none';
+    const prova = z => {
+      el.style.zoom = z; el.style.setProperty('--zoom', z);
+      el.style.width = Math.min(1400, availW / z) + 'px';
+      const r = el.getBoundingClientRect();
+      return r.height <= availH && r.width <= availW + 1;
+    };
+    const zMax = Math.min(3.2, availW / 880);
+    let lo = 0.5, hi = zMax;
+    if (prova(hi)) lo = hi;
+    else { for (let k = 0; k < 12; k++) { const m = (lo + hi) / 2; if (prova(m)) lo = m; else hi = m; } }
+    prova(lo);
+  }, [current, notesOn, vp]);
   useEffect(() => { document.title = slide.block; try { history.replaceState(null, '', '#' + (current + 1)); } catch (e) {} }, [current]);
   useEffect(() => {
-    const onResize = () => setZoom(calcZoom());
+    const onResize = () => setVp(v => v + 1);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(onResize);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -967,7 +990,7 @@ function App() {
       </div>
 
       <main style={{ paddingTop: 56, paddingBottom: notesOn ? 'calc(60px + 42vh)' : 68, minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-        <div key={current} className="slide-content" style={{ width: '100%', maxWidth: 1280, margin: 'auto', padding: '0 24px', zoom, '--zoom': zoom }}>
+        <div key={current} ref={contentRef} className="slide-content" style={{ width: '100%', maxWidth: 1280, margin: 'auto', padding: '0 24px' }}>
           {slide.content()}
         </div>
       </main>
