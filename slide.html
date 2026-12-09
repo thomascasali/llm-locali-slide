@@ -193,6 +193,39 @@
   @media (max-width: 480px) { .top-bar .hide-s { display: none; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 /* @tema-fine */
+  /* parte 2 (risultati): barre, coppie di barre, quadro. Solo div: niente librerie. Contrasti come il tema (testo 17,6 e accent 13,3 su --bg). */
+  .brow { display: grid; grid-template-columns: minmax(130px, 240px) minmax(0, 1fr) 4.6em; gap: 12px; align-items: center; margin: 7px 0; }
+  .bl { color: var(--text); font-size: var(--fs-sm); font-weight: 600; line-height: 1.2; }
+  .bt { display: block; background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px; height: 22px; }
+  .bf { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .bf.w { background-color: var(--accent-2); background-image: repeating-linear-gradient(135deg, rgba(0,12,10,0.5) 0 3px, transparent 3px 9px); }
+  .bf.i { background: var(--info); }
+  .bf.d { background: var(--danger); }
+  .bv { color: var(--accent); font-family: var(--cond); font-weight: 700; font-size: var(--fs-lead); text-align: right; line-height: 1; }
+  .bv.w { color: var(--accent-2); } .bv.i { color: var(--info); } .bv.d { color: var(--danger); }
+  .pair { margin: 8px 0; }
+  .pair .brow { grid-template-columns: minmax(0, 1fr) 3.4em; margin: 3px 0; }
+  .pair .bt { height: 15px; }
+  .pair .bv { font-size: var(--fs-body); }
+  .legrow { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: var(--fs-sm); color: var(--text); margin-bottom: 4px; }
+  .legrow .sw { display: inline-block; width: 22px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; background: var(--accent); }
+  .legrow .sw.w { background-color: var(--accent-2); background-image: repeating-linear-gradient(135deg, rgba(0,12,10,0.5) 0 3px, transparent 3px 9px); }
+  .quadro { display: grid; grid-template-columns: minmax(110px, 1.5fr) repeat(4, minmax(0, 1fr)); gap: 6px 12px; align-items: center; }
+  .quadro .qh { font-family: var(--cond); font-weight: 600; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); line-height: 1.1; }
+  .quadro .qm { color: var(--text); font-weight: 600; font-size: var(--fs-sm); line-height: 1.15; }
+  .quadro .qc { display: block; }
+  .quadro .qv { display: block; font-family: var(--cond); font-weight: 700; font-size: var(--fs-lead); color: var(--text); line-height: 1.05; }
+  .quadro .qv.top { color: var(--accent-2); }
+  .quadro .qv.top::after { content: '\00a0\2605'; }
+  .quadro .qb { display: block; height: 8px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 3px; }
+  .quadro .qb i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+  .chip { display: inline-block; font-family: var(--cond); font-weight: 600; font-size: var(--fs-xs); color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; border: 1px solid var(--border); border-radius: 20px; padding: 0 10px; margin-right: 8px; }
+  .fonte { margin: 8px 0 0; font-size: var(--fs-xs); color: var(--muted); }
+  @media (max-width: 600px) {
+    .brow { grid-template-columns: minmax(80px, 110px) minmax(0, 1fr) 4em; gap: 8px; }
+    .quadro { grid-template-columns: minmax(70px, 1.2fr) repeat(4, minmax(0, 1fr)); gap: 6px 6px; }
+    .quadro .qh { font-size: 14px; letter-spacing: 0; } .quadro .qv { font-size: 18px; } .quadro .qm { font-size: 15px; }
+  }
 </style>
 </head>
 <body>
@@ -334,7 +367,7 @@ const B = 'LLM locali — ';
 /* Slide titolo della lezione (la prima: nessun prerequisito) */
 const AperturaLezione = ({ titolo, sottotitolo, prima }) => (
   <div className="center">
-    <p className="muted" style={{ letterSpacing: 3, textTransform: 'uppercase' }}>LLM locali · Parte 1</p>
+    <p className="muted" style={{ letterSpacing: 3, textTransform: 'uppercase' }}>LLM locali · Parti 1 e 2</p>
     <h1 style={{ margin: '12px 0 14px' }}><span aria-hidden="true">&gt; </span>{titolo}<span className="cursor" aria-hidden="true"></span></h1>
     <p style={{ fontSize: 'var(--fs-lead)', color: 'var(--text)' }}>{sottotitolo}</p>
     <p className="muted" style={{ marginTop: 14 }}>{prima}</p>
@@ -346,7 +379,7 @@ const ChiusuraLezione = ({ punti, dopo }) => (
     <Tag>Chiusura</Tag>
     <h2>Cosa portare a casa</h2>
     <ol>{punti.map((p, i) => <li key={i}>{p}</li>)}</ol>
-    <Box type="info" title="Prossima parte">{dopo}</Box>
+    <Box type="info" title="Per continuare">{dopo}</Box>
     <p className="muted" style={{ marginTop: 10 }}><a className="text-link" href="impara/index.html" onClick={e => e.stopPropagation()}>Le schede per approfondire</a></p>
   </div>
 );
@@ -438,10 +471,65 @@ function Scommessa() {
           <button key={m} className={'opt' + (sel === i ? ' ok' : '')} aria-pressed={sel === i} onClick={() => setSel(i)}><span>{m}</span></button>
         ))}
       </div>
-      <p className="muted" aria-live="polite" style={{ marginTop: 8, marginBottom: 0 }}>{sel === null ? 'Nessuna risposta giusta ora: si scopre nella parte 2.' : 'Hai scelto: ' + mat[sel] + '. Lo scopriamo nella parte 2.'}</p>
+      <p className="muted" aria-live="polite" style={{ marginTop: 8, marginBottom: 0 }}>{sel === null ? 'Nessuna risposta giusta ora: lo scopriamo nei risultati.' : 'Hai scelto: ' + mat[sel] + '. Lo scopriamo nei risultati.'}</p>
     </div>
   );
 }
+
+/* ---------- parte 2: barre dei risultati ---------- */
+const fmt = v => (typeof v === 'number' ? v.toFixed(2).replace('.', ',') : v);
+const fmtInt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+/* Barre orizzontali: righe = [etichetta, valore, testo da mostrare (facoltativo), tipo '' | 'w' | 'i' | 'd']. max = valore a fondo barra. */
+const Barre = ({ righe, max = 1, label }) => (
+  <div role="img" aria-label={label + ': ' + righe.map(r => r[0] + ' ' + (r[2] || fmt(r[1]))).join(', ')}>
+    {righe.map(([t, v, mostra, k]) => (
+      <div className="brow" key={t}>
+        <span className="bl">{t}</span>
+        <span className="bt"><span className={'bf ' + (k || '')} style={{ width: Math.max(1.5, Math.min(100, v / max * 100)) + '%' }} /></span>
+        <span className={'bv ' + (k || '')}>{mostra || fmt(v)}</span>
+      </div>
+    ))}
+  </div>
+);
+
+/* Coppie di barre: serie = [nomeA, nomeB]; righe = [etichetta, valoreA, valoreB]. La seconda serie è a righe oblique, non solo di un altro colore. */
+const Coppie = ({ serie, righe, label }) => (
+  <div role="img" aria-label={label + ': ' + righe.map(r => r[0] + ' ' + serie[0] + ' ' + fmt(r[1]) + ', ' + serie[1] + ' ' + fmt(r[2])).join('; ')}>
+    <div className="legrow"><span><span className="sw" />{serie[0]}</span><span><span className="sw w" />{serie[1]}</span></div>
+    {righe.map(([t, a, b]) => (
+      <div className="pair" key={t}>
+        <div className="bl">{t}</div>
+        <div className="brow"><span className="bt"><span className="bf" style={{ width: Math.max(1.5, a * 100) + '%' }} /></span><span className="bv">{fmt(a)}</span></div>
+        <div className="brow"><span className="bt"><span className="bf w" style={{ width: Math.max(1.5, b * 100) + '%' }} /></span><span className="bv w">{fmt(b)}</span></div>
+      </div>
+    ))}
+  </div>
+);
+
+/* Quadro dei migliori: colonne = 4 nomi di area; righe = [modello, v1, v2, v3, v4]. La stella marca il valore più alto di ogni colonna. */
+const Quadro = ({ colonne, righe, label }) => {
+  const top = colonne.map((_, j) => Math.max(...righe.map(r => r[j + 1])));
+  return (
+    <div className="quadro" role="group" aria-label={label}>
+      <span />
+      {colonne.map(c => <span key={c} className="qh">{c}</span>)}
+      {righe.map(r => (
+        <React.Fragment key={r[0]}>
+          <span className="qm">{r[0]}</span>
+          {r.slice(1).map((v, j) => (
+            <span className="qc" key={j}>
+              <span className={'qv' + (v >= top[j] - 0.05 - 0.0001 ? ' top' : '')}>{fmt(v)}</span>
+              <span className="qb"><i style={{ width: v * 100 + '%' }} /></span>
+            </span>
+          ))}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+};
+
+const Fonte = ({ children }) => <p className="fonte"><span className="chip">Misurato da noi</span>{children}</p>;
 
 const slides = [
   /* ---- Apertura ---- */
@@ -695,11 +783,11 @@ const slides = [
           ['Flint', 'Recursive', '40B', 'squadre di esperti, pensato per il codice'],
           ['Phi-4 mini', 'Microsoft', '3,8B', 'girerebbe anche su un portatile'],
           ['LFM 3', 'Liquid AI', '1,7B', 'girerebbe anche su un portatile'],
-          ['Claude Sonnet e Haiku', 'Anthropic', 'nel cloud', 'metro di paragone (previsto)'],
+          ['Claude Sonnet e Haiku', 'Anthropic', 'nel cloud', 'metro di paragone (non ancora provato)'],
         ]} />
       </div>
     ),
-    notes: "I due più piccoli servono per vedere dove sta il limite. Claude Sonnet e Haiku sono previsti come metro di paragone nel cloud."
+    notes: "I due più piccoli servono per vedere dove sta il limite. Claude Sonnet e Haiku sono il metro di paragone nel cloud: non li abbiamo ancora provati."
   },
   /* ---- Le prove ---- */
   {
@@ -735,7 +823,7 @@ const slides = [
         </div>
       </div>
     ),
-    notes: "Le quattro materie tornano nella parte 2 con i risultati."
+    notes: "Le quattro materie tornano nei risultati."
   },
   {
     block: B + 'Le prove',
@@ -821,7 +909,7 @@ const slides = [
         <p className="muted"><a className="text-link" href="impara/scheda-loop-strati.html" onClick={e => e.stopPropagation()}>Scheda: il ripasso degli strati</a></p>
       </div>
     ),
-    notes: "T è quante volte si ripassa la parte di mezzo. È un esperimento: la risposta arriva nella parte 2."
+    notes: "T è quante volte si ripassa la parte di mezzo. È un esperimento: la risposta è nella parte 2 (slide «Ripassare gli strati»)."
   },
   {
     block: B + 'Le prove',
@@ -844,16 +932,18 @@ const slides = [
     block: B + 'Dove siamo',
     content: () => (
       <div className="pad">
-        <Tag>Stato all'8 dicembre 2026</Tag>
-        <h2>Le prove sono in corso</h2>
-        <p>Il Mac lavora da solo, un modello alla volta, una prova dopo l'altra.</p>
-        <div role="group" aria-label="Coda delle prove: modelli fatti, in corso, in attesa">
-          <Flow nodes={[['✓ Fatti', 'modelli già provati'], ['▶ In corso', 'un modello alla volta', 'w'], ['… In attesa', 'gli altri della coda', 'i']]} />
+        <Tag>Stato al 9 dicembre 2026</Tag>
+        <h2>Le prove sono finite</h2>
+        <p>Il Mac ha lavorato da solo, un modello alla volta, una prova dopo l'altra. Ora ci sono i numeri.</p>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))' }}>
+          <Stat big="16" label="versioni di modelli provate" />
+          <Stat big="8" label="prove diverse" />
+          <Stat big="quasi 8.000" label="risposte valutate" />
         </div>
-        <Box type="info" title="Primi numeri arrivati">Sul codice quasi tutti i modelli grandi superano 0,95. Nei lavori da agente le differenze sono grandi. La tabella completa è nella parte 2.</Box>
+        <Box type="info" title="Prima la scommessa, poi i numeri">Tutti i numeri che vedrai sono misurati da noi, sul nostro Mac mini. Il metro di paragone Claude, nel cloud, non è ancora stato provato.</Box>
       </div>
     ),
-    notes: "Nessun numero preciso in questa parte: tutto nella parte 2."
+    notes: "Le 16 versioni sono 12 modelli e 4 varianti del Qwen 4 «che ripensa» (T=1 e T=3, con e senza ragionamento). Le 8 prove sono i dataset: mail, orari, circolari, codice, strumenti, compiti agentici, testi lunghi facili e difficili."
   },
   {
     block: B + 'Dove siamo',
@@ -872,7 +962,263 @@ const slides = [
         </div>
       </div>
     ),
-    notes: "La scommessa non ha risposta giusta adesso. Il quiz sì: 10 GB."
+    notes: "La scommessa non ha risposta giusta adesso: si scopre nella slide sui modelli piccoli. Il quiz sì: 10 GB."
+  },
+  /* ---- I risultati (parte 2) ---- */
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
+        <Tag>Il voto, in breve</Tag>
+        <h2>Come abbiamo corretto</h2>
+        <div role="group" aria-label="Quattro passaggi: stessa domanda, risposta, controllo con regole, voto da 0 a 1">
+          <Flow nodes={[['1 Stessa domanda', 'uguale per tutti i modelli'], ['2 La risposta', 'il modello risponde da solo', 'i'], ['3 Il controllo', 'regole precise, senza altra IA', 'w'], ['4 Il voto', 'da 0 a 1']]} />
+        </div>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', marginTop: 14 }}>
+          <Stat big="1,00" label="tutto giusto" />
+          <Stat big="0,00" label="tutto sbagliato" />
+          <Stat big="N=1" label="ogni domanda una sola volta" />
+        </div>
+        <Fonte>Sul Mac mini, 9 dicembre 2026. Dove non è scritto altro, vale una prova sola per domanda.</Fonte>
+      </div>
+    ),
+    notes: "Richiamo breve della slide 16 e 23. N=1 vuol dire che ogni domanda è stata fatta una volta sola (per Qwen 4 a 4 bit, Gemma 4 26B e gpt-oss tre volte su alcune aree, con la media). Tutti i numeri di questa parte: il file results/scores.csv sul Mac (quasi 8.000 righe di voto, con ripetizioni), riepilogo in docs/riepilogo-2026-12-09.md."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
+        <Tag>Il pagliaio facile</Tag>
+        <h2>Un test facile non separa nessuno</h2>
+        <p>Trovare una frase nascosta in un testo lungo: quasi tutti prendono <strong>1,00</strong>.</p>
+        <div className="cols">
+          <Barre label="Testi lunghi, versione facile" righe={[['Qwen 4 (4 bit)', 1], ['Qwen 4 (2 bit)', 1], ['Inkling 2 mini (MLX)', 1], ['Gemma 4 31B', 1], ['Gemma 4 26B', 1], ['gpt-oss 20B', 1]]} />
+          <Barre label="Testi lunghi, versione facile, altri modelli" righe={[['Qwen3 Coder', 1], ['Flint', 1], ['Gemma 4 E4B', 1], ['Phi-4 mini', 1], ['LFM 3', 0.93, null, 'w'], ['Inkling (llama.cpp)', 0.83, null, 'w']]} />
+        </div>
+        <Box type="info" title="Cosa ci dice">Se tutti prendono 10, la verifica era troppo facile: non si capisce chi è più bravo. Servono domande più dure.</Box>
+        <Fonte>60 domande, testi da 2.000 a 64.000 token. Barre a righe: sotto 1,00. Per Inkling con llama.cpp (il motore dentro Ollama) le domande andate in timeout (tempo massimo di 15 minuti scaduto) contano 0.</Fonte>
+      </div>
+    ),
+    notes: "Area A4, dataset a4-contesto. 10 modelli su 12 fanno 1,00. Inkling con llama.cpp: 40 su 40 fino a 16k, ma le domande da 32k sono andate tutte in timeout di 15 minuti e quelle da 64k non sono state eseguite; la media 0,83 è sulle 48 eseguite, con i timeout a 0. LFM 3: 0,93. Spiega che il timeout è il tempo massimo di attesa (15 minuti)."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
+        <Tag>Il pagliaio difficile</Tag>
+        <h2>Qui le differenze escono</h2>
+        <p>Più fatti sparsi da combinare, conteggi, nomi simili, domande senza risposta.</p>
+        <Barre label="Testi lunghi, versione difficile" righe={[['Inkling 2 mini (MLX)', 1.0], ['Qwen 4 (4 bit)', 0.78], ['Gemma 4 31B', 0.68], ['gpt-oss 20B', 0.62], ['Flint', 0.5], ['Gemma 4 26B', 0.48], ['Gemma 4 E4B', 0.45], ['Phi-4 mini', 0.27, null, 'd']]} />
+        <Box type="tip" title="Un solo modello fa il pieno">Inkling (versione MLX) risponde giusto a tutte le 60 domande, anche i conteggi a 64.000 token.</Box>
+        <Fonte>Testi da 8.000 a 64.000 token. Da 0,27 a 1,00: la distanza è enorme.</Fonte>
+      </div>
+    ),
+    notes: "Dataset a4-difficile. Tutti i valori dal riepilogo, non arrotondati in modo diverso. Inkling nvfp4 con il motore MLX: 1,00 su 60 su 60. Non mostrato qui: Inkling con llama.cpp fa 1,00 ma solo sui testi da 8k e 16k (30 domande), oltre è troppo lento; LFM 3 0,68 con 8 timeout (non smetteva di scrivere); Qwen3 Coder 0,67; il Qwen 4 a 2 bit 0,73."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
+        <Tag>Il quadro dei migliori</Tag>
+        <h2>Cinque modelli, quattro materie</h2>
+        <Quadro label="Punteggi di cinque modelli in quattro materie"
+          colonne={['Documenti (circolari)', 'Codice', 'Agenti (file)', 'Testi lunghi difficili']}
+          righe={[
+            ['Qwen 4 (4 bit)', 0.97, 0.98, 0.90, 0.78],
+            ['Inkling 2 mini (MLX)', 0.97, 0.89, 0.85, 1.00],
+            ['Gemma 4 31B', 0.98, 0.95, 0.84, 0.68],
+            ['Qwen3 Coder 30B', 0.92, 0.97, 0.89, 0.67],
+            ['gpt-oss 20B', 0.89, 0.97, 0.68, 0.62],
+          ]} />
+        <p className="legend" style={{ marginTop: 8 }}>★ = tra i migliori della colonna (entro 0,05).</p>
+        <Box type="info" title="Nessuno vince ovunque">Qwen 4 è alto in tutto. Inkling è primo sui testi lunghi ma meno bravo sul codice.</Box>
+        <Fonte>Un solo dataset per materia: circolari, codice, compiti su file (agenti), testi lunghi difficili.</Fonte>
+      </div>
+    ),
+    notes: "Non è la tabella intera: per ogni materia scegli il dataset più rappresentativo. Agentico: solo 10 compiti, un compito vale 0,1, quindi le differenze piccole lì non dicono molto. Inkling ha un errore tecnico (conta 0) su circolari e agentico. Il resto della tabella (mail, griglie, strumenti, contesto facile) è nel riepilogo."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
+        <Tag>La velocità</Tag>
+        <h2>Un modello solo o una squadra?</h2>
+        <p>Stessa famiglia (Gemma 4 di Google). Quanto scrivono in un secondo? Un <strong>token</strong> è un pezzetto di parola.</p>
+        <Barre max={100} label="Token scritti al secondo" righe={[['Gemma 4 31B (denso)', 15, '15', 'w'], ['Gemma 4 26B (esperti)', 80, '80']]} />
+        <p className="legend">Token scritti al secondo: più è lungo, meglio.</p>
+        <div className="cols" style={{ marginTop: 8 }}>
+          <Card title="Denso: 31B" kind="w"><p>Per ogni parola lavorano tutti i 31 miliardi di numeri.</p></Card>
+          <Card title="Squadra di esperti: 26B-A4B"><p>Per ogni parola ne lavorano solo 4 miliardi.</p></Card>
+        </div>
+        <Fonte>Circa 5 volte più veloce. Ma sui testi difficili il denso è più bravo: 0,68 contro 0,48.</Fonte>
+      </div>
+    ),
+    notes: "Richiama la slide 10 (squadre di esperti). Velocità di scrittura a freddo, run 1: 15 e 80 token al secondo. Tempo per fare tutte le prove: 4,7 ore contro 0,8. Il denso è più lento ma, sui testi difficili, più bravo."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
+        <Tag>Motore e formato</Tag>
+        <h2>Motore e formato contano quanto il modello</h2>
+        <p>Inkling 2 mini, in due versioni e con due motori diversi. Una domanda su un testo di 16.000 token (circa un capitolo lungo). Quanto ci mette a rispondere?</p>
+        <Barre max={450} label="Secondi per rispondere, testo da 16.000 token" righe={[['nvfp4 + MLX', 13, '13 s'], ['iq4_NL + llama.cpp', 422, '7 min', 'd']]} />
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', marginTop: 8 }}>
+          <Stat big="1.320" label="token letti al secondo, con MLX" />
+          <Stat big="35" label="token letti al secondo, con llama.cpp" />
+        </div>
+        <Box type="warn" title="Non è solo il modello">Il formato del file e il programma che lo fa girare possono contare quanto il modello. Con llama.cpp (il motore dentro Ollama), oltre i 16.000 token non risponde entro 15 minuti. Perché? Ipotesi, non verificata: forse non ha ancora una via veloce per questo tipo di modello.</Box>
+        <Fonte>Tempo totale di una domanda (lettura più risposta) e velocità di lettura.</Fonte>
+      </div>
+    ),
+    notes: "Collegamento alla slide 12 (il motore è come il lettore musicale). Le due versioni del modello sono compresse in modo diverso (nvfp4 per MLX, iq4_NL per llama.cpp): il confronto è modello più formato più motore, non solo il motore. 422 secondi sono circa 7 minuti."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
+        <Tag>Comprimere</Tag>
+        <h2>Da 4 a 2 bit costa poco</h2>
+        <p>Stesso modello (Qwen 4), numeri arrotondati ancora di più: la metà dei bit.</p>
+        <div className="cols">
+          <Coppie serie={['4 bit', '2 bit']} label="Punteggi con 4 bit e con 2 bit" righe={[['Orari (griglie)', 0.80, 0.65], ['Circolari', 0.97, 0.92], ['Codice', 0.98, 0.96], ['Testi difficili', 0.78, 0.73]]} />
+          <div>
+            <Stat big="0 – 0,15" label="quanto si perde, a seconda della materia" />
+            <Box type="info" title="Stessa velocità">Scrive a 61 token al secondo con 4 bit e a 62 con 2 bit.</Box>
+          </div>
+        </div>
+        <Fonte>Perde di più dove serve precisione (leggere un orario), poco sul resto.</Fonte>
+      </div>
+    ),
+    notes: "Richiama la slide 9 (quantizzazione, MP3). Nel riepilogo il Qwen 4 a 2 bit (IQ2_M) perde da 0 a 0,15 rispetto al Q4; negli agenti pari (0,90) e nei testi lunghi facili pari (1,00)."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
+        <Tag>Far ripensare il modello</Tag>
+        <h2>Ripassare gli strati: no. Ragionare: sì</h2>
+        <div className="cols">
+          <div>
+            <p className="rowlabel">Ripassare 3 volte gli strati</p>
+            <Coppie serie={['T=1', 'T=3']} label="Punteggi con T uguale 1 e T uguale 3" righe={[['Mail', 0.87, 0.89], ['Codice', 1.0, 0.97], ['Testi difficili', 0.75, 0.73]]} />
+            <p className="legend">Quasi uguali. E costa tempo: 26 token al secondo contro 44.</p>
+          </div>
+          <div>
+            <p className="rowlabel">Scrivere gli appunti (ragionamento)</p>
+            <Coppie serie={['senza', 'con ragionamento']} label="Punteggi senza e con ragionamento" righe={[['Mail', 0.87, 0.95], ['Orari (griglie)', 0.50, 0.85], ['Testi difficili', 0.75, 0.95]]} />
+            <p className="legend">Qui sì: salti grandi.</p>
+          </div>
+        </div>
+        <Fonte>Stesso modello e stesso motore; a destra entrambi con T=1.</Fonte>
+      </div>
+    ),
+    notes: "Confronto interno al «loop» di Qwen 4 (motore oMLX), valido anche se i numeri non sono confrontabili con quelli di Ollama sulle circolari. Su 7 aree su 8 T=3 differisce da T=1 di 0,03 o meno. Negli agenti T=3 prende 0,85 contro 0,75: è un solo compito su 10, quello perso a T=1 per un XML non chiuso. Con il ragionamento a T=1: testi difficili da 0,75 a 0,95, orari da 0,50 a 0,85. Slide 22 spiega la differenza tra loop e ragionamento."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
+        <Tag>I modelli piccoli</Tag>
+        <h2>Piccolo non vuol dire inutile</h2>
+        <div className="cols">
+          <Coppie serie={['Gemma 4 E4B (4B)', 'Phi-4 mini (3,8B)']} label="Punteggi di due modelli piccoli" righe={[['Circolari', 0.95, 0.61], ['Codice', 0.94, 0.30], ['Strumenti', 0.99, 0.20], ['Agenti', 0.69, 0.04], ['Testi difficili', 0.45, 0.27]]} />
+          <div>
+            <Box type="tip" title="E4B regge">Bene su documenti, codice e strumenti. Soffre con agenti e testi lunghi difficili.</Box>
+            <Box type="danger" title="Phi-4 mini no">Con i nostri compiti non è utilizzabile: fallisce quasi tutto.</Box>
+            <Box type="info" title="La scommessa">Per E4B e Phi-4 mini le materie più dure sono gli agenti e i testi lunghi difficili.</Box>
+          </div>
+        </div>
+        <Fonte>Gemma 4 E4B legge a 2.594 token al secondo, più di tutti i grandi; scrive a 101.</Fonte>
+      </div>
+    ),
+    notes: "Risposta alla scommessa della slide 25. Aggiungi LFM 3 (1,7B): forte sugli orari (0,95), debole su mail (0,62) e circolari (0,79), nella media altrove. Phi-4 mini rilanciato con il tetto ai token su agenti e testi lunghi."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
+        <Tag>Un incidente</Tag>
+        <h2>Il modello che non smetteva di scrivere</h2>
+        <div role="group" aria-label="Tre passaggi: il modello scrive senza fermarsi, scade il tempo, si mette un tetto">
+          <Flow nodes={[['1 Scrive e scrive', 'LFM 3, su alcuni testi lunghi', 'w'], ['2 Scade il tempo', 'dopo 15 minuti: voto 0', 'd'], ['3 Un tetto', 'massimo 2.048 token di risposta', 'i']]} />
+        </div>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', marginTop: 14 }}>
+          <Stat big="8" label="volte è successo" />
+          <Stat big="15 min" label="di attesa ogni volta" />
+        </div>
+        <Box type="tip" title="La lezione">Un modello può sbagliare anche non fermandosi mai. Il banco di prova ha bisogno di regole sul tempo, non solo sulle risposte.</Box>
+        <Fonte>Il tetto vale dall'8 dicembre sera per i modelli provati dopo.</Fonte>
+      </div>
+    ),
+    notes: "Gli otto timeout di LFM 3 hanno gonfiato anche i suoi tempi (2,0 ore per le prove). Il rimedio è stato il tetto di 2048 token in uscita su documenti e testi lunghi. Altri incidenti, se serve: la lettura lenta di llama.cpp per Inkling (slide precedente) e l'errore del formato nel banco (slide 23)."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
+        <Tag>Quale scegliamo</Tag>
+        <h2>Due modelli per il nostro Mac mini</h2>
+        <div className="cols">
+          <Card title="Qwen 4 35B-A3B, 4 bit">
+            <ul>
+              <li>Alto in tutto: da 0,74 a 1,00.</li>
+              <li>Veloce: 61 token al secondo.</li>
+              <li>Il codice è il suo forte: 0,98.</li>
+            </ul>
+          </Card>
+          <Card title="Inkling 2 mini, nvfp4 (MLX)" kind="w"><p className="muted" style={{ marginBottom: 4 }}>nvfp4 è un formato a 4 bit.</p>
+            <ul>
+              <li>L'unico con 1,00 su tutte le 60 domande difficili.</li>
+              <li>Veloce a leggere: 1.320 token al secondo.</li>
+              <li>Con il motore giusto: MLX.</li>
+            </ul>
+          </Card>
+        </div>
+        <Box type="info" title="E Gemma 4 31B?">Sulle circolari è a pari merito (0,98 contro 0,97), ma è 4 volte più lento.</Box>
+        <Fonte>Per noi vuol dire: bravo e veloce sul nostro computer. Un altro computer, un'altra classifica.</Fonte>
+      </div>
+    ),
+    notes: "La scelta è per i nostri compiti e il nostro computer. Qwen 4 Q4: 1,0 ore per tutte le prove. Inkling nvfp4: 1,4 ore. Gemma 4 31B: 4,7 ore. Qwen 4 in versione nvfp4 non è stato provato (non scaricato per spazio)."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
+        <Tag>Attenzione</Tag>
+        <h2>I limiti di queste prove</h2>
+        <div className="grid">
+          <Card title="N=1" kind="w"><p>Quasi ogni domanda una volta sola. Una differenza sotto 0,05 non è una vittoria.</p></Card>
+          <Card title="Un solo computer" kind="i"><p>Un Mac mini, un solo giorno di prove. Con altri motori o altre versioni i tempi cambiano.</p></Card>
+          <Card title="Claude non provato" kind="d"><p>Il metro di paragone nel cloud non c'è ancora: non sappiamo quanto distano.</p></Card>
+        </div>
+        <Box type="tip" title="La risposta alla domanda della lezione">Per molti compiti di scuola sì: i due che scegliamo fanno 0,97 sulle circolari e 0,98 sul codice. Per tutti no: dipende dal compito e dal modello.</Box>
+        <Fonte>Per questo i numeri sono «misurati da noi» e vanno letti con prudenza.</Fonte>
+      </div>
+    ),
+    notes: "Un onesto elenco di cosa non sappiamo. Con 10 compiti agentici un compito vale 0,1. Il confronto con Claude richiede un'altra fase di prove, con spesa da autorizzare."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
+        <Tag>Verifichiamo</Tag>
+        <h2>Due domande sui risultati</h2>
+        <div className="cols">
+          <Quiz domanda="Tutti i modelli prendono 1,00 su un test. Che cosa possiamo dire?" opzioni={[
+            { t: 'Sono tutti uguali', ok: false, perche: 'Non lo sappiamo: il test non li separa.' },
+            { t: 'Il test era troppo facile', ok: true, perche: 'Serve una versione più difficile, come quella dei testi lunghi con i conteggi.' },
+            { t: 'Il test è sbagliato', ok: false, perche: 'È valido, ma serve a poco per scegliere.' },
+          ]} />
+          <Quiz domanda="Perché Gemma 4 26B scrive 5 volte più veloce di Gemma 4 31B?" opzioni={[
+            { t: 'È più giovane', ok: false, perche: 'Sono della stessa famiglia.' },
+            { t: 'Per ogni parola lavora solo una squadra di esperti', ok: true, perche: 'Solo 4 miliardi di numeri su 26 lavorano per ogni parola.' },
+            { t: 'Ha più memoria', ok: false, perche: 'Il computer è lo stesso.' },
+          ]} />
+        </div>
+      </div>
+    ),
+    notes: "Prima risposta: il test era troppo facile (slide sul pagliaio facile). Seconda: il modello a squadre di esperti usa solo una parte dei parametri per ogni token."
   },
   {
     block: B + 'Chiusura',
@@ -881,11 +1227,13 @@ const slides = [
         punti={[
           'Un LLM indovina la parola successiva, un token alla volta.',
           'Quantizzare vuol dire arrotondare, per farlo stare in un computer normale.',
-          'Per sapere se un modello è bravo non basta provarlo una volta: serve un banco di prova con regole precise.',
+          'Per sapere se un modello è bravo serve un banco di prova con regole precise: un test facile non separa nessuno.',
+          'Contano il modello, ma anche il motore che lo fa girare e il tipo di compito.',
+          'Per molti compiti di scuola un modello locale ce la fa. Rispetto a Claude non lo sappiamo ancora.',
         ]}
-        dopo="I risultati." />
+        dopo="Le schede della sezione «Impara» spiegano ogni pezzo con più calma, con gli schemi." />
     ),
-    notes: "Riprendi i tre punti e apri alle domande."
+    notes: "Riprendi i cinque punti e apri alle domande."
   },
 ];
 
