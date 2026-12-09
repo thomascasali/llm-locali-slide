@@ -507,9 +507,10 @@ const Coppie = ({ serie, righe, label }) => (
   </div>
 );
 
-/* Quadro dei migliori: colonne = 4 nomi di area; righe = [modello, v1, v2, v3, v4]. La stella marca il valore più alto di ogni colonna. */
-const Quadro = ({ colonne, righe, label }) => {
+/* Quadro dei migliori: colonne = 4 nomi di area; righe = [modello, v1, v2, v3, v4]. La stella marca il valore più alto di ogni colonna; con perRiga, chi è entro 0,05 dal migliore della riga. */
+const Quadro = ({ colonne, righe, label, perRiga }) => {
   const top = colonne.map((_, j) => Math.max(...righe.map(r => r[j + 1])));
+  const topRiga = righe.map(r => Math.max(...r.slice(1)));
   return (
     <div className="quadro" role="group" aria-label={label}>
       <span />
@@ -519,7 +520,7 @@ const Quadro = ({ colonne, righe, label }) => {
           <span className="qm">{r[0]}</span>
           {r.slice(1).map((v, j) => (
             <span className="qc" key={j}>
-              <span className={'qv' + (v >= top[j] - 0.05 - 0.0001 ? ' top' : '')}>{fmt(v)}</span>
+              <span className={'qv' + (v >= (perRiga ? topRiga[righe.indexOf(r)] : top[j]) - 0.05 - 0.0001 ? ' top' : '')}>{fmt(v)}</span>
               <span className="qb"><i style={{ width: v * 100 + '%' }} /></span>
             </span>
           ))}
@@ -783,11 +784,11 @@ const slides = [
           ['Flint', 'Recursive', '40B', 'squadre di esperti, pensato per il codice'],
           ['Phi-4 mini', 'Microsoft', '3,8B', 'girerebbe anche su un portatile'],
           ['LFM 3', 'Liquid AI', '1,7B', 'girerebbe anche su un portatile'],
-          ['Claude Sonnet e Haiku', 'Anthropic', 'nel cloud', 'metro di paragone (non ancora provato)'],
+          ['Claude Sonnet e Haiku', 'Anthropic', 'nel cloud', 'metro di paragone (provato, senza le circolari)'],
         ]} />
       </div>
     ),
-    notes: "I due più piccoli servono per vedere dove sta il limite. Claude Sonnet e Haiku sono il metro di paragone nel cloud: non li abbiamo ancora provati."
+    notes: "I due più piccoli servono per vedere dove sta il limite. Claude Sonnet 5.5 e Haiku 5.5 sono il metro di paragone nel cloud: li abbiamo provati il 9 dicembre, su 7 prove su 8 (le circolari non sono state mandate)."
   },
   /* ---- Le prove ---- */
   {
@@ -940,7 +941,7 @@ const slides = [
           <Stat big="8" label="prove diverse" />
           <Stat big="quasi 8.000" label="risposte valutate" />
         </div>
-        <Box type="info" title="Prima la scommessa, poi i numeri">Tutti i numeri che vedrai sono misurati da noi, sul nostro Mac mini. Il metro di paragone Claude, nel cloud, non è ancora stato provato.</Box>
+        <Box type="info" title="Prima la scommessa, poi i numeri">Tutti i numeri che vedrai sono misurati da noi, sul nostro Mac mini. Anche il metro di paragone Claude, nel cloud, è stato misurato da noi, su 7 prove su 8: le circolari non sono uscite dal Mac.</Box>
       </div>
     ),
     notes: "Le 16 versioni sono 12 modelli e 4 varianti del Qwen 4 «che ripensa» (T=1 e T=3, con e senza ragionamento). Le 8 prove sono i dataset: mail, orari, circolari, codice, strumenti, compiti agentici, testi lunghi facili e difficili."
@@ -1185,18 +1186,42 @@ const slides = [
     block: B + 'I risultati',
     content: () => (
       <div className="pad">
+        <Tag>Il metro di paragone</Tag>
+        <h2>E Claude?</h2>
+        <Quadro perRiga label="Punteggi di due modelli Claude e due locali su sette prove"
+          colonne={['Claude Sonnet 5.5', 'Claude Haiku 5.5', 'Qwen 4 (locale)', 'Inkling 2 mini (locale)']}
+          righe={[
+            ['Mail', 0.78, 0.85, 0.74, 0.74],
+            ['Orari', 1.00, 0.85, 0.80, 1.00],
+            ['Codice', 0.98, 0.97, 0.98, 0.89],
+            ['Strumenti', 1.00, 0.95, 0.99, 0.97],
+            ['Agenti (file)', 0.94, 0.93, 0.90, 0.85],
+            ['Testi lunghi facili', 1.00, 1.00, 1.00, 1.00],
+            ['Testi lunghi difficili', 0.95, 0.97, 0.78, 1.00],
+          ]} />
+        <p className="legend" style={{ marginTop: 6 }}>★ = tra i migliori della riga (entro 0,05). Circolari escluse.</p>
+        <Box type="info" title="Che cosa si legge">Ciascuno dei due locali sta alla pari con Claude in 4 prove su 7. Claude è più regolare: mai sotto 0,78. Sui testi difficili Inkling tiene il passo di Claude, Qwen 4 lì cala. Costo: 10 $ per due giri di prove, contro la corrente del Mac. Le circolari non sono uscite.</Box>
+        <Fonte>Misurato da noi, 9/12/2026, una prova per domanda: sotto 0,05 non conta.</Fonte>
+      </div>
+    ),
+    notes: "Claude Sonnet 5.5 e Haiku 5.5 via API Anthropic, effort medium, 280 domande ciascuno; spesa totale 10,25 $ (Sonnet circa 9,75, Haiku circa 0,50), calcolata dal banco con i prezzi di listino. Le circolari non sono state mandate a Claude (privacy): confronto su 7 prove su 8. Mail: tutti tra 0,74 e 0,85, prova severa per tutti. N=1: differenze sotto 0,05 non contano. Inkling è alla pari con Claude sul pagliaio difficile (1,00), Qwen 4 lì scende a 0,78."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
         <Tag>Attenzione</Tag>
         <h2>I limiti di queste prove</h2>
         <div className="grid">
           <Card title="N=1" kind="w"><p>Quasi ogni domanda una volta sola. Una differenza sotto 0,05 non è una vittoria.</p></Card>
           <Card title="Un solo computer" kind="i"><p>Un Mac mini, un solo giorno di prove. Con altri motori o altre versioni i tempi cambiano.</p></Card>
-          <Card title="Claude non provato" kind="d"><p>Il metro di paragone nel cloud non c'è ancora: non sappiamo quanto distano.</p></Card>
+          <Card title="Claude: 7 prove su 8" kind="d"><p>Le circolari restano sul Mac, quindi con Claude non le abbiamo provate. Una prova per domanda anche lì.</p></Card>
         </div>
-        <Box type="tip" title="La risposta alla domanda di partenza">Per molti compiti di scuola sì: i due che scegliamo fanno 0,97 sulle circolari; sul codice Qwen4 fa 0,98, Inkling 0,89. Per tutti no: dipende dal compito e dal modello.</Box>
+        <Box type="tip" title="La risposta alla domanda di partenza">Per molti compiti di scuola sì: i due che scegliamo fanno 0,97 sulle circolari; sul codice Qwen4 fa 0,98, Inkling 0,89. Rispetto a Claude (circolari escluse) i due locali stanno alla pari in 4 prove su 7. Per tutti no: dipende dal compito e dal modello.</Box>
         <Fonte>Per questo i numeri sono «misurati da noi» e vanno letti con prudenza.</Fonte>
       </div>
     ),
-    notes: "Un onesto elenco di cosa non sappiamo. Con 10 compiti agentici un compito vale 0,1. Il confronto con Claude richiede un'altra fase di prove, con spesa da autorizzare."
+    notes: "Un onesto elenco di cosa non sappiamo. Con 10 compiti agentici un compito vale 0,1. Claude è stato provato il 9 dicembre (10,25 $ in tutto), ma senza circolari: il confronto copre 7 prove su 8."
   },
   {
     block: B + 'I risultati',
@@ -1229,7 +1254,7 @@ const slides = [
           'Quantizzare vuol dire arrotondare, per farlo stare in un computer normale.',
           'Per sapere se un modello è bravo serve un banco di prova con regole precise: un test facile non separa nessuno.',
           'Contano il modello, ma anche il motore che lo fa girare e il tipo di compito.',
-          'Per molti compiti di scuola un modello locale ce la fa. Rispetto a Claude non lo sappiamo ancora.',
+          'Per molti compiti di scuola un modello locale ce la fa: sulle nostre prove sta alla pari con Claude in 4 prove su 7, ma Claude è più regolare.',
         ]}
         dopo="Le schede della sezione «Impara» spiegano ogni pezzo con più calma, con gli schemi." />
     ),
