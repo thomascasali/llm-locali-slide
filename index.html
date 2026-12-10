@@ -1,27 +1,180 @@
-<!doctype html>
-<html lang="it"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>L'intelligenza artificiale sul tuo computer</title>
-<link rel="stylesheet" href="impara/impara.css">
-</head><body><div class="wrap">
-<header class="top"><strong>L'intelligenza artificiale sul tuo computer</strong></header>
-<main>
-<h1>Un'IA che gira sul tuo computer</h1>
-<p class="lead">ChatGPT e Claude girano su computer enormi, lontani da noi. Esistono però modelli che girano su un computer
-normale, anche senza internet. Sono bravi quanto quelli grandi? Li abbiamo messi alla prova su compiti di scuola.</p>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Un'IA sul tuo computer · LLM locali</title>
+<meta name="description" content="Quanto sono bravi i modelli di intelligenza artificiale che girano su un computer di casa? Slide, risultati misurati e schede per capire.">
+<meta name="theme-color" content="#000c0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23000c0a'/%3E%3Cpath d='M6 7l5 5-5 5' fill='none' stroke='%2374e9b4' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M13 17h5' stroke='%2374e9b4' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* Stesso tema della slide (contrasti misurati WCAG su --bg / --panel):
+     text 17,6 / 15,2; muted 11,1 / 9,6; accent 13,3 / 11,4; border (bordi) 5,0 / 4,3. */
+  :root {
+    --bg: #000c0a;
+    --panel: #06201a;
+    --panel-2: #0a2a22;
+    --text: #e6f5ec;
+    --muted: #a9c9b8;
+    --accent: #74e9b4;
+    --accent-2: #ffd866;
+    --border: #2f8f68;
+    --sans: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --cond: 'Barlow Condensed', 'Arial Narrow', 'Barlow', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+    --fs-xs: clamp(16px, 0.2vw + 14px, 17px);
+    --fs-sm: clamp(17px, 0.6vw + 13px, 20px);
+    --fs-body: clamp(18px, 0.6vw + 13px, 22px);
+    --fs-lead: clamp(20px, 1vw + 14px, 26px);
+    --fs-h2: clamp(28px, 1.6vw + 14px, 38px);
+    --fs-h1: clamp(40px, 5.6vw + 14px, 92px);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.45; overflow-x: hidden;
+         background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(116,233,180,.14), transparent 70%); background-repeat: no-repeat; }
+  h1, h2, h3 { font-family: var(--cond); font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.1; color: var(--accent); overflow-wrap: anywhere; }
+  h2 { font-size: var(--fs-h2); margin-bottom: 14px; }
+  h3 { font-size: var(--fs-lead); margin-bottom: 8px; }
+  p, li { font-size: var(--fs-body); color: var(--muted); }
+  p { margin-bottom: 10px; }
+  strong { color: var(--text); font-weight: 600; }
+  a { color: var(--accent); }
+  a:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+  .sr { position: absolute; left: -9999px; }
 
-<h2>Le slide</h2>
-<p><a href="slide.html">Tutte le slide</a> (frecce o spazio per andare avanti, F per lo schermo intero). Parte 1: che cosa stiamo facendo e con quali pezzi. Parte 2: i risultati delle prove, con barre e confronti. Tutti i numeri sono misurati da noi, anche il confronto con Claude (su 7 prove su 8: le circolari non sono uscite dal Mac).</p>
+  /* hero */
+  .hero { padding: clamp(40px, 9vw, 110px) 0 clamp(28px, 5vw, 56px); }
+  .tag { display: inline-block; font-family: var(--cond); font-weight: 600; font-size: var(--fs-sm); color: var(--accent); text-transform: uppercase; letter-spacing: 0.12em; border: 1px solid var(--border); border-radius: 20px; padding: 2px 14px; margin-bottom: 18px; }
+  h1 { font-size: var(--fs-h1); margin-bottom: 18px; }
+  .cursor { display: inline-block; width: 0.5em; height: 0.85em; background: var(--accent); vertical-align: -0.05em; margin-left: 8px; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+  .sub { font-size: var(--fs-lead); color: var(--text); max-width: 34ch; margin-bottom: 28px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border-radius: 8px; border: 2px solid var(--accent); font-family: var(--cond); font-weight: 700; font-size: var(--fs-lead); text-transform: uppercase; letter-spacing: 0.06em; text-decoration: none; }
+  .btn.p { background: var(--accent); color: var(--bg); }
+  .btn.p:hover { background: var(--text); border-color: var(--text); }
+  .btn.s { background: transparent; color: var(--accent); }
+  .btn.s:hover { background: var(--panel-2); }
+  .keys { font-size: var(--fs-sm); }
+  kbd { font-family: var(--mono); font-size: .85em; color: var(--accent); background: var(--panel); border: 1px solid var(--border); border-radius: 5px; padding: 1px 7px; }
 
-<h2>Le schede per capire</h2>
-<p>Sono pagine da leggere con calma, piene di schemi. Partono dalle basi.</p>
-<ul>
-<li><a href="impara/index.html">La mappa: come funziona un'IA locale, a livelli</a></li>
-<li><a href="impara/livello-1-modello.html">Livello 1: che cos'è un modello</a></li>
-<li><a href="impara/livello-2-quantizzazione.html">Livello 2: come si fa stare un modello in un computer piccolo</a></li>
-<li><a href="impara/scheda-loop-strati.html">Approfondimento: far "ripensare" il modello</a></li>
-</ul>
+  section { padding: clamp(24px, 4vw, 44px) 0; border-top: 1px solid var(--border); }
 
-<p class="lead">I dati delle prove sono inventati. Le circolari della scuola sono vere, ma con i nomi cambiati, e non escono dal nostro computer.</p>
-</main>
-</div></body></html>
+  /* numeri */
+  .stats { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 14px; }
+  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; }
+  .stat b { display: block; font-family: var(--cond); font-weight: 700; font-size: clamp(44px, 3vw + 28px, 72px); color: var(--accent); line-height: 1; margin-bottom: 6px; }
+  .stat span { display: block; font-size: var(--fs-sm); color: var(--muted); line-height: 1.3; }
+  .misura { font-size: var(--fs-sm); }
+  .misura strong { color: var(--accent-2); }
+
+  /* parti */
+  .cols { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 0 8px 8px 0; padding: 16px 20px; }
+  .card ul { padding-left: 24px; }
+  .card li { margin-bottom: 6px; font-size: var(--fs-sm); }
+
+  /* schede */
+  .links { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); list-style: none; padding: 0; }
+  .links li { margin: 0; }
+  .links a { display: block; height: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; text-decoration: none; color: var(--text); transition: border-color .15s, background .15s; }
+  .links a:hover { background: var(--panel-2); border-color: var(--accent); }
+  .links .k { display: block; font-family: var(--cond); font-weight: 600; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 6px; }
+  .links .t { display: block; font-size: var(--fs-body); line-height: 1.3; }
+  .links .go { display: block; margin-top: 10px; font-family: var(--mono); font-size: var(--fs-xs); color: var(--accent); }
+
+  .privacy { border: 1px solid var(--border); border-left: 5px solid var(--accent-2); border-radius: 0 8px 8px 0; background: var(--panel); padding: 16px 20px; }
+  .privacy h3 { color: var(--accent-2); }
+  .privacy p:last-child { margin-bottom: 0; }
+
+  footer { border-top: 1px solid var(--border); padding: 28px 0 44px; }
+  footer p { font-size: var(--fs-sm); margin-bottom: 6px; }
+  footer .fl { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 10px; }
+  footer .fl a { font-size: var(--fs-sm); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">LLM locali</span>
+    <h1><span aria-hidden="true">&gt; </span>Un'IA sul tuo computer<span class="cursor" aria-hidden="true"></span></h1>
+    <p class="sub">Quanto sono bravi i modelli che girano in casa? Li abbiamo messi alla prova.</p>
+    <div class="btns">
+      <a class="btn p" href="slide.html">Apri le slide</a>
+      <a class="btn s" href="impara/index.html">Le schede per capire</a>
+    </div>
+    <p class="keys">Nelle slide: <kbd>frecce</kbd> o <kbd>spazio</kbd> per avanzare, <kbd>F</kbd> per lo schermo intero.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="numeri">
+      <h2 id="numeri">I numeri</h2>
+      <div class="stats">
+        <div class="stat"><b>16</b><span>versioni di modelli provate</span></div>
+        <div class="stat"><b>8</b><span>prove su compiti di scuola: mail, orari, circolari, codice, strumenti, agenti, testi lunghi facili e difficili</span></div>
+        <div class="stat"><b>64 GB</b><span>su un Mac mini, il computer dove girano le prove</span></div>
+        <div class="stat"><b>7 su 8</b><span>prove confrontate con Claude</span></div>
+      </div>
+      <p class="misura"><strong>Misurato da noi.</strong> Ogni numero qui sopra viene dalle nostre prove.</p>
+    </section>
+
+    <section aria-labelledby="trovi">
+      <h2 id="trovi">Che cosa trovi</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>Parte 1: le basi</h3>
+          <ul>
+            <li>Che cos'è un modello</li>
+            <li>Che cosa sono i token</li>
+            <li>La quantizzazione</li>
+            <li>Come si costruisce un banco di prova</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Parte 2: i risultati</h3>
+          <ul>
+            <li>Barre e confronti tra i modelli</li>
+            <li>Che cosa è andato storto</li>
+            <li>I due modelli scelti: Qwen 4 35B-A3B e Inkling 2 mini</li>
+            <li>Il confronto con Claude Sonnet 5.5 e Haiku 5.5</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="schede">
+      <h2 id="schede">Le schede di approfondimento</h2>
+      <p>Pagine da leggere con calma, piene di schemi. Partono dalle basi.</p>
+      <ul class="links">
+        <li><a href="impara/index.html"><span class="k">La mappa</span><span class="t">Come funziona un'IA locale, a livelli</span><span class="go" aria-hidden="true">&gt; apri</span></a></li>
+        <li><a href="impara/livello-1-modello.html"><span class="k">Livello 1</span><span class="t">Che cos'è un modello</span><span class="go" aria-hidden="true">&gt; apri</span></a></li>
+        <li><a href="impara/livello-2-quantizzazione.html"><span class="k">Livello 2</span><span class="t">Come si fa stare un modello in un computer piccolo</span><span class="go" aria-hidden="true">&gt; apri</span></a></li>
+        <li><a href="impara/scheda-loop-strati.html"><span class="k">Approfondimento</span><span class="t">Far "ripensare" il modello</span><span class="go" aria-hidden="true">&gt; apri</span></a></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="privacy">
+      <div class="privacy">
+        <h3 id="privacy">Dati e privacy</h3>
+        <p>I dati delle prove sono inventati.</p>
+        <p>Le circolari della scuola sono vere, ma con i nomi cambiati. Non escono dal nostro computer, nemmeno verso Claude.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Thomas Casali</strong> · ITTS Belluzzi-Da Vinci, Rimini</p>
+    <div class="fl">
+      <a href="https://github.com/thomascasali/llm-locali-slide" rel="noopener">Il repo delle slide su GitHub</a>
+      <a href="https://github.com/thomascasali" rel="noopener">thomascasali su GitHub</a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
