@@ -1211,12 +1211,65 @@ const slides = [
     block: B + 'I risultati',
     content: () => (
       <div className="pad">
+        <Tag>Un caso a parte</Tag>
+        <h2>Un modello specialista</h2>
+        <div className="cols">
+          <Card title="Che cos'è il fine tuning">
+            <p>Si parte da un modello generale già pronto, qui Gemma 4 26B. Poi lo si fa studiare ancora su materiale di un solo campo, qui la medicina. Come un medico di base che fa la specializzazione.</p>
+          </Card>
+          <Card title="MedGemma 2" kind="i">
+            <ul>
+              <li>Di Google, uscito il 3/12/2026.</li>
+              <li>Aperto, ma con condizioni d'uso da accettare.</li>
+              <li>Legge testo e immagini mediche.</li>
+              <li>18 GB sul nostro Mac mini.</li>
+            </ul>
+          </Card>
+        </div>
+        <Box type="info" title="Perché in locale">I dati sanitari sono tra i più delicati. Con un modello in casa un referto non esce dal computer: la stessa idea delle circolari.</Box>
+        <Box type="danger" title="Attenzione">Aiuta a capire un referto e a preparare le domande per il medico. Non fa diagnosi e può sbagliare con tono sicuro. Google stesso lo dice: è pensato per strumenti usati sotto supervisione medica.</Box>
+      </div>
+    ),
+    notes: "Il fine tuning è un secondo studio: il modello di base sa già leggere e scrivere, qui gli si fa studiare materiale medico. MedGemma 2 è uscito il 3 dicembre 2026, è di Google, con licenza Health AI Developer Foundations: si possono scaricare i pesi ma bisogna accettare le condizioni d'uso. Versione usata: 26B, nvfp4 (4 bit), 18 GB. Perché in locale: un referto è un dato molto personale, con un modello in casa non esce dal computer. Sottolinea l'avvertenza: non sostituisce il medico, nemmeno quando risponde con sicurezza. Non è nella classifica: è un caso d'uso a parte."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
+        <Tag>Un caso a parte</Tag>
+        <h2>Specializzarsi ha un costo?</h2>
+        <div className="cols">
+          <DT cols={['Prova generale', 'Gemma 4 26B (base)', 'MedGemma 2 26B']} rows={[
+            ['Mail', '0,72', '0,70'],
+            ['Orari', '0,70', '0,70'],
+            ['Circolari', '0,93', '0,66'],
+            ['Codice', '0,96', '0,93'],
+            ['Strumenti', '1,00', '1,00'],
+            ['Agentico', '0,56', '0,80'],
+            ['Testi lunghi facili', '1,00', '1,00'],
+            ['Testi lunghi difficili', '0,48', '0,48'],
+          ]} />
+          <div>
+            <Box type="info" title="Che cosa si legge">Quasi ovunque pari: sotto 0,05 non conta. Meglio negli agenti (0,80 contro 0,56), ma sono solo 10 compiti. Molto peggio sulle circolari: in 21 risposte su 130 non ha smesso di scrivere ed è stato tagliato a 2.048 token, così il JSON è rimasto a metà. Sembra un problema di forma, non di comprensione. Causa non verificata: cambiano anche formato e motore (QAT con llama.cpp contro nvfp4 con MLX).</Box>
+            <Box type="warn" title="Sulla medicina: due voci">Non abbiamo misurato niente: il banco non ha prove mediche. Dichiarato da altri: per Google MedGemma 2 piccolo (E4B) fa 82,3% contro 74,0% di Gemma 4 E4B (test MedQA). Uno studio indipendente (preprint, dicembre 2026) sostiene che la 26B non supera Gemma 4.</Box>
+          </div>
+        </div>
+        <Fonte>Prove generali, non mediche. MedGemma: 10/12/2026, una prova per domanda. Gemma 4 26B: media di tre prove su 6 aree. Sul Mac: circa 54 token al secondo; un referto di esami inventato spiegato in 34 secondi.</Fonte>
+      </div>
+    ),
+    notes: "Il confronto è solo con la sua base, Gemma 4 26B, sulle nostre 8 prove generali (non di medicina). MedGemma non entra nella classifica né nel confronto con Claude. Sei prove su otto sono pari (differenze sotto 0,05). Agentico 0,80 contro 0,56: sono 10 compiti, un compito vale 0,1. Circolari 0,66 contro 0,93: 21 risposte su 130 senza fine, tagliate al tetto di 2.048 token. Attenzione: la base gira con QAT e llama.cpp, MedGemma con nvfp4 e MLX, quindi il confronto non isola il solo fine tuning. Le cifre su MedQA (82,3% di MedGemma 2 E4B contro 74,0% di Gemma 4 E4B: è la versione piccola, non la 26B) sono dichiarate da Google, non nostre. Lo studio indipendente (preprint arXiv, dicembre 2026) dice che la 26B non supera Gemma 4 sugli stessi test: due voci in disaccordo, noi non possiamo arbitrare. Velocità misurata da noi: circa 54 token al secondo."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
         <Tag>Attenzione</Tag>
         <h2>I limiti di queste prove</h2>
         <div className="grid">
           <Card title="N=1" kind="w"><p>Quasi ogni domanda una volta sola. Una differenza sotto 0,05 non è una vittoria.</p></Card>
-          <Card title="Un solo computer" kind="i"><p>Un Mac mini, un solo giorno di prove. Con altri motori o altre versioni i tempi cambiano.</p></Card>
+          <Card title="Un solo computer" kind="i"><p>Un Mac mini, due giorni di prove. Con altri motori o altre versioni i tempi cambiano.</p></Card>
           <Card title="Claude: 7 prove su 8" kind="d"><p>Le circolari restano sul Mac, quindi con Claude non le abbiamo provate. Una prova per domanda anche lì.</p></Card>
+          <Card title="MedGemma: niente medicina" kind="i"><p>L'abbiamo provato solo su prove generali. Sui compiti medici non abbiamo misurato niente.</p></Card>
         </div>
         <Box type="tip" title="La risposta alla domanda di partenza">Per molti compiti di scuola sì: i due che scegliamo fanno 0,97 sulle circolari; sul codice Qwen4 fa 0,98, Inkling 0,89. Rispetto a Claude (circolari escluse) i due locali stanno alla pari in 4 prove su 7. Per tutti no: dipende dal compito e dal modello.</Box>
         <Fonte>Per questo i numeri sono «misurati da noi» e vanno letti con prudenza.</Fonte>
