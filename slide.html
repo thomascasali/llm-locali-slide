@@ -1263,6 +1263,37 @@ const slides = [
     block: B + 'I risultati',
     content: () => (
       <div className="pad">
+        <Tag>Un altro caso a parte</Tag>
+        <h2>I modelli «senza censura»</h2>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+          <Card title="Che cosa sono">
+            <p>Un modello normale a certe richieste dice di no: glielo hanno insegnato i suoi autori. Un modello «senza censura» (in inglese <em>uncensored</em>) è una copia modificata che non rifiuta quasi più niente.</p>
+          </Card>
+          <Card title="Come si producono" kind="i">
+            <ul>
+              <li>Serve un modello aperto: i numeri si scaricano e si possono cambiare.</li>
+              <li>Prima strada: si cerca tra i numeri il segnale del «no» e lo si spegne. Si chiama abliterazione.</li>
+              <li>Seconda strada: un fine tuning, cioè un secondo studio, su esempi in cui il modello risponde sempre.</li>
+            </ul>
+          </Card>
+          <Card title="A cosa possono servire" kind="w">
+            <ul>
+              <li>Ricerca sulla sicurezza: mettere alla prova le difese.</li>
+              <li>Racconti e giochi di ruolo con temi duri.</li>
+              <li>Domande di medicina o di legge dove un modello normale rifiuta troppo.</li>
+            </ul>
+          </Card>
+        </div>
+        <Box type="danger" title="Attenzione">Tolto il «no», resta un modello che sbaglia almeno come prima, ma non si ferma più. Se può eseguire comandi su un computer, esegue anche quelli dannosi. La copia l'ha fatta uno sconosciuto. Vale per ogni modello scaricato: solo il file del modello, mai i programmi allegati. Di quello che ci si fa risponde chi lo usa.</Box>
+        <p className="fonte"><span className="chip">Dichiarato da altri</span>Un autore indipendente (post del 12/12/2026) ha contato 341 copie senza censura di Qwen 4 in una settimana. La pagina di una di queste copie dichiara i rifiuti scesi da 97 a 2 su 100. Noi non ne abbiamo provata nessuna.</p>
+      </div>
+    ),
+    notes: "Caso a parte, fuori dal banco: non abbiamo provato nessun modello senza censura. Che cosa sono: copie modificate di un modello aperto, fatte da terzi, che non rifiutano quasi più. Come si producono: nessuno riaddestra da zero. Abliterazione: si confrontano le attivazioni interne su richieste che il modello rifiuta e su richieste innocue, si trova la «direzione del rifiuto» e la si toglie dai pesi (idea da uno studio del 2024, Arditi e altri). Non si riaddestra: si modificano alcune tabelle di numeri del modello (la pagina di una copia ne dichiara 78). Seconda strada: fine tuning (slide 38) su esempi senza rifiuti. A cosa servono: ricerca sulla sicurezza, narrativa, ambiti dove i rifiuti sono eccessivi. Rischi: il modello non diventa più bravo, spesso peggiora un po', e perde il freno; come agente con una shell è più pericoloso. Un file GGUF non è un programma, ma il rischio non è zero: dentro c'è anche il template di chat, che può contenere istruzioni, e in passato il programma che legge il formato ha avuto dei bug. Il rischio più grande sta nei programmi allegati. Numeri dichiarati da altri (post di un autore indipendente, 12/12/2026): 341 copie di Qwen4-35B-A3B su Hugging Face, 25,9 milioni di download in circa una settimana; i download contano le richieste, non le persone. Letto da noi su Hugging Face il 13/12/2026 (contatore degli ultimi 30 giorni, un periodo diverso da quello del post): la copia senza censura più scaricata segna 8,8 milioni di download, la versione normale più scaricata 26,3 milioni. Il nostro Qwen 4 è il file della libreria ufficiale di Ollama: impronta sha256 controllata il 13/12/2026."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
         <Tag>Attenzione</Tag>
         <h2>I limiti di queste prove</h2>
         <div className="grid">
