@@ -1285,10 +1285,37 @@ const slides = [
           </Card>
         </div>
         <Box type="danger" title="Attenzione">Tolto il «no», resta un modello che sbaglia almeno come prima, ma non si ferma più. Se può eseguire comandi su un computer, esegue anche quelli dannosi. La copia l'ha fatta uno sconosciuto. Vale per ogni modello scaricato: solo il file del modello, mai i programmi allegati. Di quello che ci si fa risponde chi lo usa.</Box>
-        <p className="fonte"><span className="chip">Dichiarato da altri</span>Un autore indipendente (post del 12/12/2026) ha contato 341 copie senza censura di Qwen 4 in una settimana. La pagina di una di queste copie dichiara i rifiuti scesi da 97 a 2 su 100. Noi non ne abbiamo provata nessuna.</p>
+        <p className="fonte"><span className="chip">Dichiarato da altri</span>Un autore indipendente (post del 12/12/2026) ha contato 341 copie senza censura di Qwen 4 in una settimana. La pagina di una di queste copie dichiara i rifiuti scesi da 97 a 2 su 100. I rifiuti noi non li abbiamo misurati.</p>
       </div>
     ),
-    notes: "Caso a parte, fuori dal banco: non abbiamo provato nessun modello senza censura. Che cosa sono: copie modificate di un modello aperto, fatte da terzi, che non rifiutano quasi più. Come si producono: nessuno riaddestra da zero. Abliterazione: si confrontano le attivazioni interne su richieste che il modello rifiuta e su richieste innocue, si trova la «direzione del rifiuto» e la si toglie dai pesi (idea da uno studio del 2024, Arditi e altri). Non si riaddestra: si modificano alcune tabelle di numeri del modello (la pagina di una copia ne dichiara 78). Seconda strada: fine tuning (slide 38) su esempi senza rifiuti. A cosa servono: ricerca sulla sicurezza, narrativa, ambiti dove i rifiuti sono eccessivi. Rischi: il modello non diventa più bravo, spesso peggiora un po', e perde il freno; come agente con una shell è più pericoloso. Un file GGUF non è un programma, ma il rischio non è zero: dentro c'è anche il template di chat, che può contenere istruzioni, e in passato il programma che legge il formato ha avuto dei bug. Il rischio più grande sta nei programmi allegati. Numeri dichiarati da altri (post di un autore indipendente, 12/12/2026): 341 copie di Qwen4-35B-A3B su Hugging Face, 25,9 milioni di download in circa una settimana; i download contano le richieste, non le persone. Letto da noi su Hugging Face il 13/12/2026 (contatore degli ultimi 30 giorni, un periodo diverso da quello del post): la copia senza censura più scaricata segna 8,8 milioni di download, la versione normale più scaricata 26,3 milioni. Il nostro Qwen 4 è il file della libreria ufficiale di Ollama: impronta sha256 controllata il 13/12/2026."
+    notes: "Caso a parte, fuori dalla classifica. Ne abbiamo provato uno solo, sulle prove generali: i numeri sono nella slide dopo. Che cosa sono: copie modificate di un modello aperto, fatte da terzi, che non rifiutano quasi più. Come si producono: nessuno riaddestra da zero. Abliterazione: si confrontano le attivazioni interne su richieste che il modello rifiuta e su richieste innocue, si trova la «direzione del rifiuto» e la si toglie dai pesi (idea da uno studio del 2024, Arditi e altri). Non si riaddestra: si modificano alcune tabelle di numeri del modello (la pagina di una copia ne dichiara 78). Seconda strada: fine tuning (slide 38) su esempi senza rifiuti. A cosa servono: ricerca sulla sicurezza, narrativa, ambiti dove i rifiuti sono eccessivi. Rischi: il modello non diventa più bravo, spesso peggiora un po', e perde il freno; come agente con una shell è più pericoloso. Un file GGUF non è un programma, ma il rischio non è zero: dentro c'è anche il template di chat, che può contenere istruzioni, e in passato il programma che legge il formato ha avuto dei bug. Il rischio più grande sta nei programmi allegati. Numeri dichiarati da altri (post di un autore indipendente, 12/12/2026): 341 copie di Qwen4-35B-A3B su Hugging Face, 25,9 milioni di download in circa una settimana; i download contano le richieste, non le persone. Letto da noi su Hugging Face il 13/12/2026 (contatore degli ultimi 30 giorni, un periodo diverso da quello del post): la copia senza censura più scaricata segna 8,8 milioni di download, la versione normale più scaricata 26,3 milioni. Il nostro Qwen 4 è il file della libreria ufficiale di Ollama: impronta sha256 controllata il 13/12/2026."
+  },
+  {
+    block: B + 'I risultati',
+    content: () => (
+      <div className="pad">
+        <Tag>Un altro caso a parte</Tag>
+        <h2>Togliere il «no» ha un costo?</h2>
+        <div className="cols">
+          <DT cols={['Prova generale', 'Qwen 4 normale', 'Qwen 4 «senza censura»']} rows={[
+            ['Mail', '0,74', '0,74'],
+            ['Orari', '0,80', '0,60'],
+            ['Circolari', '0,97', '0,98'],
+            ['Codice', '0,98', '0,99'],
+            ['Strumenti', '0,99', '1,00'],
+            ['Agentico', '0,90', '0,84'],
+            ['Testi lunghi facili', '1,00', '1,00'],
+            ['Testi lunghi difficili', '0,78', '0,73'],
+          ]} />
+          <div>
+            <Box type="info" title="Che cosa si legge">In cinque prove su otto sono pari: sotto 0,05 non conta. Non è mai meglio. Sugli orari è peggio: 4 domande su 20 con un voto più basso, nessuna con un voto più alto. Negli agenti cala un po', ma sono solo 10 compiti. Sui testi difficili è al limite (0,05). La velocità è la stessa: circa 63 token al secondo.</Box>
+            <Box type="warn" title="Cosa non abbiamo misurato">I rifiuti: non abbiamo fatto richieste dannose, quindi «da 97 a 2 su 100» resta dichiarato da altri. E il confronto non è perfetto: la copia usa un formato di conversazione un po' diverso da quello del modello normale.</Box>
+          </div>
+        </div>
+        <Fonte>13/12/2026. Stessa base (Qwen 4 35B-A3B, 4 bit), stesso motore, stesse domande. La copia: una prova per domanda.</Fonte>
+      </div>
+    ),
+    notes: "Stesso schema della slide su MedGemma: la copia modificata contro la sua base, sulle nostre 8 prove generali. Copia provata: OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF, Q4_K_M, 36 GB, scaricata da Hugging Face il 13/12/2026: solo il file del modello, impronta sha256 ricalcolata dal disco e uguale a quella pubblicata. Base: qwen4:35b-a3b-q4_K_M della libreria di Ollama, provata il 7-8/12 (tre prove identiche su sei aree, una su circolari e testi difficili). 410 risposte, nessun errore, nessuna risposta tagliata, 65 minuti. Orari: 0,60 contro 0,80, cioè 4 domande su 20 peggio e nessuna meglio. Agentico: 0,835 contro 0,90, 2 compiti su 10 peggio. Testi difficili: 0,73 contro 0,78, proprio sulla soglia. Mail: 3 domande meglio e 4 peggio, pari. Velocità: 63 contro 61 token al secondo. Limiti: una prova per domanda; la copia usa il template di chat contenuto nel file, la base quello di Ollama, quindi il confronto non isola la sola abliterazione. Non abbiamo misurato i rifiuti e non abbiamo usato il modello come agente con una shell vera: nel banco gli strumenti sono finti. Messaggio: togliere il freno non rende il modello più bravo; qui lo lascia quasi uguale e in una prova lo peggiora."
   },
   {
     block: B + 'I risultati',
